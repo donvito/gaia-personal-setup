@@ -62,7 +62,7 @@ func UpdateOne(home string, id string, opt UpdateOptions) (*UpdateResult, error)
 	if opt.DryRun {
 		res.OK = true
 		res.Message = fmt.Sprintf("dry-run: would backup, pull %s, recreate %s", image, inst.Container)
-		res.DashboardURL = fmt.Sprintf("http://127.0.0.1:%d", inst.DashboardPort)
+		res.DashboardURL = config.DashboardURL(inst.ID, inst.DashboardPort)
 		return res, nil
 	}
 
@@ -136,7 +136,7 @@ func UpdateOne(home string, id string, opt UpdateOptions) (*UpdateResult, error)
 
 	res.OK = true
 	res.Message = "updated"
-	res.DashboardURL = fmt.Sprintf("http://127.0.0.1:%d", inst.DashboardPort)
+	res.DashboardURL = config.DashboardURL(inst.ID, inst.DashboardPort)
 	return res, nil
 }
 

@@ -74,7 +74,7 @@ func (s *Server) handleInstances(w http.ResponseWriter, r *http.Request) {
 			Instance:     inst,
 			Running:      running,
 			ContainerOK:  exists,
-			DashboardURL: fmt.Sprintf("http://127.0.0.1:%d", inst.DashboardPort),
+			DashboardURL: config.DashboardURL(inst.ID, inst.DashboardPort),
 			HasRuntime:   rtErr == nil,
 		})
 	}
@@ -174,7 +174,7 @@ func (s *Server) handleInstanceOpen(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": err.Error()})
 		return
 	}
-	url := fmt.Sprintf("http://127.0.0.1:%d", inst.DashboardPort)
+	url := config.DashboardURL(inst.ID, inst.DashboardPort)
 	_ = openURL(url)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "url": url, "id": id})
 }

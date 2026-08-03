@@ -305,7 +305,7 @@ func Run(home string, req *Request, templatesRoot string) (*Result, error) {
 
 	res := &Result{
 		Instance:      inst,
-		DashboardURL:  fmt.Sprintf("http://127.0.0.1:%d", dashPort),
+		DashboardURL:  config.DashboardURL(req.ID, dashPort),
 		ContainerName: cname,
 		DataDir:       dataDir,
 		Folders:       req.Folders,

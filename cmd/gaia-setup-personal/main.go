@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strconv"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -313,8 +312,8 @@ func cmdList() *cobra.Command {
 				if ok, _ := dockerx.ContainerRunning(inst.Container); ok {
 					running = "yes"
 				}
-				fmt.Fprintf(w, "%s\t%s\thttp://127.0.0.1:%d\t%d\t%s\n",
-					inst.ID, inst.Name, inst.DashboardPort, len(inst.Folders), running)
+				fmt.Fprintf(w, "%s	%s	%s	%d	%s\n",
+					inst.ID, inst.Name, config.DashboardURL(inst.ID, inst.DashboardPort), len(inst.Folders), running)
 			}
 			return w.Flush()
 		},
@@ -402,7 +401,7 @@ func cmdOpen() *cobra.Command {
 		Short: "Open dashboard in browser",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return withInstance(args[0], func(inst *config.Instance) error {
-				url := "http://127.0.0.1:" + strconv.Itoa(inst.DashboardPort)
+				url := config.DashboardURL(inst.ID, inst.DashboardPort)
 				fmt.Println(url)
 				return openBrowser(url)
 			})

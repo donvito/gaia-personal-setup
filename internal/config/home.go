@@ -193,6 +193,35 @@ func ContainerName(id string) string {
 	return "gaia-personal-" + id
 }
 
+// DashboardHost returns a per-instance localhost hostname so browser
+// session cookies do not collide across multiple dashboards on 127.0.0.1.
+// Modern OS/browsers resolve *.localhost to loopback (RFC 6761).
+//
+// Why not 127.0.0.1 for all?
+// Hermes sets cookies hermes_session_* with Path=/ and no Domain.
+// Cookies are host-scoped, NOT port-scoped — so 127.0.0.1:9121 and
+// 127.0.0.1:9122 share one cookie jar and log each other out.
+func DashboardHost(instanceID string) string {
+	id := Slugify(instanceID)
+	if id == "" {
+		id = "assistant"
+	}
+	// Force GAIA_DASHBOARD_HOST=127.0.0.1 to restore old behaviour (single session).
+	if v := strings.TrimSpace(os.Getenv("GAIA_DASHBOARD_HOST")); v != "" {
+		if v == "127.0.0.1" || v == "localhost" {
+			return v
+		}
+		// allow template like "{id}.localhost"
+		return strings.ReplaceAll(v, "{id}", id)
+	}
+	return id + ".localhost"
+}
+
+// DashboardURL is the browser URL for an instance's Hermes dashboard.
+func DashboardURL(instanceID string, port int) string {
+	return fmt.Sprintf("http://%s:%d", DashboardHost(instanceID), port)
+}
+
 func PlatformLabel() string {
 	return fmt.Sprintf("%s/%s", runtime.GOOS, runtime.GOARCH)
 }
