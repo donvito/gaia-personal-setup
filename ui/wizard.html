@@ -789,7 +789,18 @@
       color: var(--accent-ink);
       background: var(--accent-soft);
       border-radius: 999px;
-      padding: 0.12rem 0.4rem;
+      padding: 0.2rem 0.5rem;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .folder-chip .chip-mode:hover {
+      filter: brightness(0.97);
+      outline: 1px solid var(--accent);
+    }
+    .folder-chip .chip-mode.is-rw {
+      color: var(--warn);
+      background: var(--warn-soft);
     }
     .folder-chip button {
       border: 1px solid var(--line-strong);
@@ -925,7 +936,7 @@
               <div class="folder-row-secondary">
                 <label class="folder-check">
                   <input id="folderReadOnly" type="checkbox" checked />
-                  <span>Read-only</span>
+                  <span>Read-only access</span>
                 </label>
                 <button type="button" class="linkish" id="btnShowPath">Or paste a path</button>
               </div>
@@ -1313,7 +1324,9 @@
             <div>
               <strong>${escapeHtml(f.label || f.hostPath)}</strong>
               <span class="meta">${escapeHtml(f.hostPath)}</span>
-              <span class="chip-mode">${f.readOnly ? "Read-only" : "Can edit"}</span>
+              <button type="button" class="chip-mode${f.readOnly ? "" : " is-rw"}" data-toggle-ro="${idx}" title="Click to switch read-only / can edit">
+                ${f.readOnly ? "Read-only" : "Can edit"}
+              </button>
             </div>
             <button type="button" data-remove="${idx}" aria-label="Remove folder">Remove</button>`;
           list.appendChild(row);
@@ -1321,6 +1334,18 @@
         list.querySelectorAll("[data-remove]").forEach((btn) => {
           btn.addEventListener("click", () => {
             folderState.splice(Number(btn.getAttribute("data-remove")), 1);
+            renderFolders();
+          });
+        });
+        list.querySelectorAll("[data-toggle-ro]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = Number(btn.getAttribute("data-toggle-ro"));
+            folderState[i].readOnly = !folderState[i].readOnly;
+            // keep top checkbox in sync if all same
+            const allRo = folderState.every((f) => f.readOnly);
+            const allRw = folderState.every((f) => !f.readOnly);
+            if (allRo) $("folderReadOnly").checked = true;
+            if (allRw) $("folderReadOnly").checked = false;
             renderFolders();
           });
         });
@@ -1398,6 +1423,13 @@
       }
 
       $("btnBrowseFolder").addEventListener("click", () => { browseFolder(); });
+
+      $("folderReadOnly").addEventListener("change", () => {
+        const ro = $("folderReadOnly").checked;
+        folderState.forEach((f) => { f.readOnly = ro; });
+        renderFolders();
+      });
+
 
       $("btnShowPath").addEventListener("click", () => {
         const wrap = $("folderPathWrap");
