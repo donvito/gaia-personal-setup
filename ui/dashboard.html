@@ -55,6 +55,27 @@
     .btn.warn { background: rgba(246,141,49,.12); border-color: rgba(154,90,0,.25); }
     .btn.danger { background: rgba(180,35,24,.08); border-color: rgba(180,35,24,.25); color: var(--danger); }
     .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .view-toggle {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,250,242,.86);
+    }
+    .view-toggle .btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border-color: transparent;
+      background: transparent;
+      font-size: 13px;
+    }
+    .view-toggle .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #241305;
+    }
 
     .status {
       display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 16px;
@@ -71,6 +92,11 @@
       box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px;
     }
     #list { display: grid; gap: 12px; }
+    #list.grid-view {
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      align-items: stretch;
+    }
+    #list.list-view { grid-template-columns: 1fr; }
     .instance-card {
       display: grid;
       grid-template-columns: 164px 1fr;
@@ -78,6 +104,43 @@
       align-items: stretch;
       margin-bottom: 0;
     }
+    #list.grid-view .instance-card {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: 1 / 1;
+      min-height: 255px;
+      padding: 14px;
+    }
+    #list.grid-view .assistant-tile {
+      aspect-ratio: auto;
+      min-height: 0;
+      flex: 1;
+    }
+    #list.grid-view .card-body {
+      display: block;
+      margin-top: 10px;
+    }
+    #list.grid-view .name { display: none; }
+    #list.grid-view .card-head { align-items: center; }
+    #list.grid-view .meta {
+      font-size: 12px;
+      line-height: 1.35;
+      max-height: 40px;
+      overflow: hidden;
+    }
+    #list.grid-view .meta .folders-line { display: none; }
+    #list.grid-view .row-actions {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    #list.grid-view .row-actions .btn {
+      min-height: 34px;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+    #list.grid-view .row-actions .btn[data-act="remove"] { grid-column: 1 / -1; }
     .assistant-tile {
       aspect-ratio: 1 / 1;
       min-height: 148px;
@@ -132,6 +195,8 @@
       .status { grid-template-columns: 1fr; }
       .instance-card { grid-template-columns: 1fr; }
       .assistant-tile { aspect-ratio: auto; min-height: 120px; }
+      #list.grid-view { grid-template-columns: 1fr; }
+      #list.grid-view .instance-card { aspect-ratio: auto; }
     }
   </style>
 </head>
@@ -144,6 +209,10 @@
         <p class="sub">Click buttons below — no Terminal needed. Keep the small GAIA window open while you use this page.</p>
       </div>
       <div class="actions">
+        <div class="view-toggle" aria-label="Assistant view">
+          <button class="btn active" id="btnCardView" type="button" data-view="grid">Cards</button>
+          <button class="btn" id="btnListView" type="button" data-view="list">List</button>
+        </div>
         <button class="btn" id="btnRefresh" type="button">Refresh</button>
         <button class="btn" id="btnDoctor" type="button">Check system</button>
         <a class="btn primary" href="/setup">Create new AI Assistant</a>
@@ -169,6 +238,7 @@
     const $ = (id) => document.getElementById(id);
     let lastSignature = "";
     let pollInFlight = false;
+    let currentView = localStorage.getItem("gaiaAssistantView") || "grid";
 
     const toast = (msg, err) => {
       const el = $("toast");
@@ -206,6 +276,20 @@
       ].join("~")).join("||");
     }
 
+    function setView(view) {
+      currentView = view === "list" ? "list" : "grid";
+      localStorage.setItem("gaiaAssistantView", currentView);
+      const root = $("list");
+      if (root) {
+        root.classList.toggle("grid-view", currentView === "grid");
+        root.classList.toggle("list-view", currentView === "list");
+      }
+      const cardBtn = $("btnCardView");
+      const listBtn = $("btnListView");
+      if (cardBtn) cardBtn.classList.toggle("active", currentView === "grid");
+      if (listBtn) listBtn.classList.toggle("active", currentView === "list");
+    }
+
     function setRunningUI(card, running) {
       if (!card) return;
       const prev = card.getAttribute("data-running");
@@ -240,6 +324,7 @@
 
     function renderList(rows) {
       const root = $("list");
+      setView(currentView);
       if (!rows.length) {
         root.innerHTML = `
           <div class="card empty">
@@ -270,7 +355,7 @@
                   <div class="name">${escapeHtml(r.name || r.id)}</div>
                   <div class="meta">
                     dashboard <code>${escapeHtml(r.dashboardUrl || (r.dashboardPort ? "http://" + r.id + ".localhost:" + r.dashboardPort : "—"))}</code>
-                    <br />folders <code>${escapeHtml(folders)}</code>
+                    <br /><span class="folders-line">folders <code>${escapeHtml(folders)}</code></span>
                   </div>
                 </div>
                 <span data-run-badge="1" class="${running ? "badge-run" : "badge-stop"}">${running ? "● Running" : "○ Stopped"}</span>
@@ -380,6 +465,10 @@
       if (!card) return;
       act(card.getAttribute("data-id"), btn.getAttribute("data-act"));
     });
+    $("btnCardView").onclick = () => setView("grid");
+    $("btnListView").onclick = () => setView("list");
+    setView(currentView);
+
     $("btnRefresh").onclick = () => refresh({ force: true });
     $("btnDoctor").onclick = async () => {
       try {
