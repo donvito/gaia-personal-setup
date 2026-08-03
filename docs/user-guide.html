@@ -7,19 +7,61 @@
   <style>
     :root {
       --bg: #f7f4ee;
+      --bg-elevated: #fffaf2;
+      --card: rgba(255, 250, 242, 0.95);
       --ink: #1e1b17;
       --muted: #6d655d;
+      --faint: #8a8176;
       --line: #ded4c7;
+      --line-strong: #c9b8a4;
       --accent: #f68d31;
+      --accent-hover: #e07a1f;
+      --accent-soft: rgba(246, 141, 49, 0.12);
       --accent-dark: #b85b10;
       --good: #117a4d;
+      --good-soft: rgba(17, 122, 77, 0.09);
+      --danger: #b42318;
+      --danger-soft: rgba(180, 35, 24, 0.07);
+      --warn-ink: #9a5a00;
+      --warn-soft: rgba(246, 141, 49, 0.12);
       --code-bg: #201c18;
       --code-ink: #fff4e6;
-      --shadow: 0 24px 70px rgba(34, 25, 14, 0.12);
-      --radius: 18px;
+      --shadow: 0 18px 50px rgba(34, 25, 14, 0.1);
+      --shadow-sm: 0 6px 18px rgba(34, 25, 14, 0.07);
+      --radius: 16px;
+      --btn-on-accent: #241305;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --measure: 62ch;
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161310;
+        --bg-elevated: #221c16;
+        --card: rgba(34, 28, 22, 0.96);
+        --ink: #f5efe6;
+        --muted: #b5a89a;
+        --faint: #8a7d70;
+        --line: #3a322a;
+        --line-strong: #52463b;
+        --accent: #f68d31;
+        --accent-hover: #ff9f4a;
+        --accent-soft: rgba(246, 141, 49, 0.16);
+        --accent-dark: #ffc07a;
+        --good: #3dba7a;
+        --good-soft: rgba(61, 186, 122, 0.12);
+        --danger: #f0a090;
+        --danger-soft: rgba(180, 35, 24, 0.2);
+        --warn-ink: #e0b46a;
+        --warn-soft: rgba(246, 141, 49, 0.14);
+        --code-bg: #12100d;
+        --code-ink: #f3e9da;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.3);
+      }
+    }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
@@ -27,162 +69,276 @@
       font-family: var(--sans);
       color: var(--ink);
       background:
-        radial-gradient(circle at top left, rgba(246,141,49,.18), transparent 34rem),
-        linear-gradient(180deg, #fbf7ef 0%, var(--bg) 40%, #efe8de 100%);
-      line-height: 1.6;
-      font-size: 17px;
+        radial-gradient(circle at top left, rgba(246, 141, 49, 0.14), transparent 32rem),
+        linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated) 55%, var(--bg)), var(--bg));
+      line-height: 1.65;
+      font-size: 16.5px;
+      -webkit-font-smoothing: antialiased;
     }
     a { color: var(--accent-dark); text-decoration: none; }
     a:hover { text-decoration: underline; }
     code, pre { font-family: var(--mono); }
-    .shell { width: min(1120px, calc(100% - 28px)); margin: 0 auto; padding: 24px 0 56px; }
+    code {
+      font-size: 0.85em;
+      background: color-mix(in srgb, var(--line) 40%, transparent);
+      padding: 0.1em 0.35em;
+      border-radius: 6px;
+    }
+    pre code { background: none; padding: 0; }
 
+    .shell { width: min(1080px, calc(100% - 28px)); margin: 0 auto; padding: 0 0 56px; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 0 0;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+    .brand-text strong { font-size: 14px; letter-spacing: -0.01em; }
+    .brand-text span { font-size: 11.5px; color: var(--faint); }
+    .topbar a.site {
+      font-size: 13px; font-weight: 700; color: var(--accent-dark);
+    }
+
+    /* ---------- Hero ---------- */
     .hero {
       display: grid;
-      grid-template-columns: 1.15fr .85fr;
-      gap: 20px;
-      margin-bottom: 22px;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      margin: 20px 0 22px;
     }
-    .card, section {
-      background: rgba(255,250,242,.92);
-      border: 1px solid rgba(222,212,199,.95);
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
     }
-    .hero-card { padding: 32px; }
+    .hero-card { padding: 30px; }
     .badge {
       display: inline-flex;
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      border: 1px solid rgba(246,141,49,.35);
-      background: rgba(246,141,49,.10);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      background: var(--accent-soft);
       color: var(--accent-dark);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 750;
       margin-bottom: 14px;
     }
     h1 {
       margin: 0;
-      font-size: clamp(32px, 5vw, 52px);
-      line-height: 1.02;
-      letter-spacing: -.04em;
+      font-size: clamp(28px, 4.5vw, 44px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
       text-wrap: balance;
     }
-    .lede { margin: 16px 0 0; color: var(--muted); font-size: 18px; max-width: 40rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .lede { margin: 14px 0 0; color: var(--muted); font-size: 17px; max-width: var(--measure); }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
-      min-height: 44px; padding: 10px 16px; border-radius: 12px;
-      border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 750;
+      min-height: 42px; padding: 9px 15px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--bg-elevated); color: var(--ink);
+      font-weight: 700; font-size: 14px;
+      transition: border-color 130ms ease, background 130ms ease, transform 130ms ease;
     }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #241305; }
+    .btn:hover { border-color: var(--line-strong); text-decoration: none; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary {
+      background: var(--accent); border-color: var(--accent); color: var(--btn-on-accent);
+      box-shadow: 0 8px 20px rgba(246, 141, 49, 0.28);
+    }
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
-    .side { padding: 22px; }
-    .side h2 { margin: 0 0 12px; font-size: 22px; }
+    .side { padding: 22px; align-self: start; }
+    .side h2 { margin: 0 0 14px; font-size: 18px; letter-spacing: -0.02em; }
     .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
     .list li {
-      display: grid; grid-template-columns: 28px 1fr; gap: 10px;
-      color: var(--muted);
+      display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start;
+      color: var(--muted); font-size: 14.5px; line-height: 1.5;
     }
     .num {
-      width: 28px; height: 28px; border-radius: 9px;
+      width: 26px; height: 26px; border-radius: 999px;
       display: grid; place-items: center;
-      background: #211b15; color: #fff4e6; font-weight: 850; font-size: 13px;
+      background: var(--accent-soft); color: var(--accent-dark);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      font-weight: 800; font-size: 12px;
     }
 
-    .layout { display: grid; grid-template-columns: 250px 1fr; gap: 20px; align-items: start; }
-    nav {
-      position: sticky; top: 16px; padding: 14px;
+    /* ---------- Layout: nav + content ---------- */
+    .layout { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 18px; align-items: start; }
+    nav.toc {
+      position: sticky; top: 16px; padding: 14px 10px;
       border: 1px solid var(--line); border-radius: var(--radius);
-      background: rgba(255,250,242,.9);
+      background: var(--card);
+      max-height: calc(100vh - 32px);
+      overflow: auto;
     }
-    nav strong { display: block; margin: 0 0 8px; }
-    nav a {
-      display: block; padding: 9px 10px; border-radius: 10px;
-      color: var(--muted); font-size: 14px; font-weight: 650;
+    nav.toc strong {
+      display: block; margin: 0 6px 8px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--faint);
     }
-    nav a:hover { background: rgba(246,141,49,.10); color: var(--ink); text-decoration: none; }
+    nav.toc a {
+      display: block; padding: 8px 10px; border-radius: 9px;
+      color: var(--muted); font-size: 13.5px; font-weight: 600;
+      border-left: 2px solid transparent;
+    }
+    nav.toc a:hover { background: var(--accent-soft); color: var(--ink); text-decoration: none; }
+    nav.toc a.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-left-color: var(--accent);
+      font-weight: 750;
+    }
 
-    main { display: grid; gap: 16px; }
-    section { padding: 24px; scroll-margin-top: 18px; }
-    h2 { margin: 0 0 10px; font-size: 28px; letter-spacing: -.03em; }
-    h3 { margin: 18px 0 8px; font-size: 18px; }
-    p { margin: 0 0 12px; }
+    main { display: grid; gap: 14px; min-width: 0; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 26px 28px;
+      scroll-margin-top: 18px;
+    }
+    h2 {
+      margin: 0 0 12px; font-size: 24px; letter-spacing: -0.03em; line-height: 1.2;
+      padding-bottom: 10px; border-bottom: 1px solid var(--line);
+    }
+    h3 { margin: 20px 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+    p { margin: 0 0 12px; max-width: var(--measure); }
+    section > p:last-child { margin-bottom: 0; }
     .muted { color: var(--muted); }
+    .mini { font-size: 13px; color: var(--muted); }
 
-    .plain-box {
-      margin-top: 12px; padding: 14px 16px;
-      border: 1px solid var(--line); border-radius: 14px;
-      background: rgba(255,255,255,.55);
+    /* ---------- Callouts ---------- */
+    .plain-box, .tip, .warn, .danger, .start-call {
+      margin: 14px 0 0; padding: 13px 16px;
+      border: 1px solid var(--line); border-left-width: 3px; border-radius: 12px;
+      font-size: 14.5px; line-height: 1.55;
+      max-width: calc(var(--measure) + 4ch);
     }
-    .tip, .warn, .danger, .start-call {
-      margin-top: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
-    }
-    .tip { background: rgba(17,122,77,.08); border-color: rgba(17,122,77,.22); }
-    .warn { background: rgba(246,141,49,.12); border-color: rgba(154,90,0,.25); }
-    .danger { background: rgba(180,35,24,.08); border-color: rgba(180,35,24,.22); }
+    .plain-box { background: color-mix(in srgb, var(--bg) 65%, var(--bg-elevated)); border-left-color: var(--line-strong); }
+    .tip { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 25%, var(--line)); border-left-color: var(--good); }
+    .warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn-ink) 28%, var(--line)); border-left-color: var(--warn-ink); }
+    .danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 26%, var(--line)); border-left-color: var(--danger); }
     .start-call {
-      background: linear-gradient(135deg, rgba(246,141,49,.18), rgba(255,255,255,.7));
-      border-color: rgba(246,141,49,.45);
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+      border-left-color: var(--accent);
     }
-    .tip strong, .warn strong, .danger strong, .start-call strong { display: block; margin-bottom: 4px; }
+    .plain-box > strong:first-child, .tip > strong:first-child, .warn > strong:first-child,
+    .danger > strong:first-child, .start-call > strong:first-child {
+      display: block; margin-bottom: 4px; font-size: 13px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .tip > strong:first-child { color: var(--good); }
+    .warn > strong:first-child { color: var(--warn-ink); }
+    .danger > strong:first-child { color: var(--danger); }
+    .start-call > strong:first-child { color: var(--accent-dark); }
+    .plain-box p, .tip p, .warn p, .danger p, .start-call p { margin-bottom: 0; }
 
     .file-name {
       display: inline-block;
       margin: 4px 0;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
-      background: #211b15;
-      color: #fff4e6;
+      background: var(--code-bg);
+      color: var(--code-ink);
       font-family: var(--mono);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
     }
 
-    .steps { counter-reset: step; display: grid; gap: 12px; margin-top: 14px; }
+    /* ---------- Steps ---------- */
+    .steps { counter-reset: step; display: grid; gap: 10px; margin-top: 14px; }
     .step {
       counter-increment: step;
-      display: grid; grid-template-columns: 40px 1fr; gap: 12px;
-      padding: 14px; border: 1px solid var(--line); border-radius: 14px;
-      background: rgba(255,255,255,.58);
+      display: grid; grid-template-columns: 34px 1fr; gap: 14px;
+      padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
+      background: color-mix(in srgb, var(--bg) 55%, var(--bg-elevated));
     }
     .step::before {
       content: counter(step);
-      width: 34px; height: 34px; border-radius: 11px;
+      width: 30px; height: 30px; border-radius: 999px;
       display: grid; place-items: center;
-      background: #211b15; color: #fff4e6; font-weight: 850;
+      background: var(--accent); color: var(--btn-on-accent);
+      font-weight: 850; font-size: 14px;
+      box-shadow: 0 6px 14px rgba(246, 141, 49, 0.25);
     }
-    .step strong { display: block; margin-bottom: 4px; }
+    .step > div { min-width: 0; }
+    .step strong { display: block; margin-bottom: 3px; font-size: 15.5px; }
+    .step p { font-size: 14.5px; color: var(--muted); margin-bottom: 6px; }
+    .step p:last-child { margin-bottom: 0; }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
-    th, td { text-align: left; vertical-align: top; padding: 11px 8px; border-bottom: 1px solid var(--line); }
-    th { color: var(--muted); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
-    tr.yes td:first-child { font-weight: 750; color: var(--good); }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    tr:last-child td { border-bottom: 0; }
+    th {
+      color: var(--faint); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      background: color-mix(in srgb, var(--bg) 60%, var(--bg-elevated));
+      position: sticky; top: 0;
+    }
+    tbody tr:nth-child(even) { background: color-mix(in srgb, var(--bg) 35%, transparent); }
+    td:first-child { font-weight: 650; }
+    tr.yes td:first-child { color: var(--good); }
+    tr.yes td:first-child::before { content: "✓ "; font-weight: 900; }
     tr.no td:first-child { color: var(--muted); }
+    tr.no td:first-child::before { content: "✕ "; color: var(--danger); font-weight: 900; }
 
     pre {
       margin: 10px 0 0; padding: 14px 16px; overflow: auto;
-      border-radius: 14px; background: var(--code-bg); color: var(--code-ink);
+      border-radius: 12px; background: var(--code-bg); color: var(--code-ink);
       font-size: 13px; line-height: 1.5;
     }
-    .mini { font-size: 13px; color: var(--muted); }
-    .footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    .footer { margin-top: 22px; text-align: center; color: var(--faint); font-size: 13px; }
+
+    .to-top {
+      position: fixed; right: 18px; bottom: 18px; z-index: 30;
+      width: 42px; height: 42px; border-radius: 999px;
+      display: grid; place-items: center;
+      background: var(--accent); color: var(--btn-on-accent);
+      border: none; cursor: pointer; font-size: 18px; font-weight: 900;
+      box-shadow: 0 10px 24px rgba(246, 141, 49, 0.35);
+      opacity: 0; pointer-events: none; transform: translateY(6px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    .to-top.show { opacity: 1; pointer-events: auto; transform: none; }
 
     @media (max-width: 900px) {
       .hero, .layout { grid-template-columns: 1fr; }
-      nav { position: static; }
+      nav.toc { position: static; max-height: none; }
+      nav.toc .toc-links { display: flex; flex-wrap: wrap; gap: 4px; }
+      nav.toc a { border-left: none; border-radius: 999px; padding: 7px 12px; background: var(--bg); border: 1px solid var(--line); }
+      nav.toc a.active { border-color: var(--accent); }
       body { font-size: 16px; }
       .hero-card { padding: 24px; }
+      section { padding: 20px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .to-top { transition: none; }
     }
     @media print {
-      nav, .actions { display: none; }
-      body { background: #fff; }
+      nav.toc, .actions, .to-top, .topbar a.site { display: none; }
+      body { background: #fff; font-size: 12pt; }
       .card, section { box-shadow: none; break-inside: avoid; }
+      .layout { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="shell">
+    <div class="topbar">
+      <div class="brand-text">
+        <strong>GAIA Personal AI Assistant</strong>
+        <span>User guide</span>
+      </div>
+      <a class="site" href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com ↗</a>
+    </div>
+
     <header class="hero">
       <div class="card hero-card">
         <div class="badge">GAIA Personal AI Assistant · donvitocodes.com</div>
@@ -211,18 +367,20 @@
     </header>
 
     <div class="layout">
-      <nav aria-label="Guide sections">
+      <nav class="toc" aria-label="Guide sections">
         <strong>On this page</strong>
-        <a href="#what">What is GAIA?</a>
-        <a href="#start">Start here</a>
-        <a href="#zip">What’s in the zip</a>
-        <a href="#wizard">Setup screens</a>
-        <a href="#folders">Folder access</a>
-        <a href="#daily">Day-to-day use</a>
-        <a href="#update">Update safely</a>
-        <a href="#docker">Docker missing?</a>
-        <a href="#help">Help &amp; fixes</a>
-        <a href="#privacy">Your data</a>
+        <div class="toc-links">
+          <a href="#what">What is GAIA?</a>
+          <a href="#start">Start here</a>
+          <a href="#zip">What’s in the zip</a>
+          <a href="#wizard">Setup screens</a>
+          <a href="#folders">Folder access</a>
+          <a href="#daily">Day-to-day use</a>
+          <a href="#update">Update safely</a>
+          <a href="#docker">Docker missing?</a>
+          <a href="#help">Help &amp; fixes</a>
+          <a href="#privacy">Your data</a>
+        </div>
       </nav>
 
       <main>
@@ -237,7 +395,7 @@
           </p>
           <div class="plain-box">
             <strong>In plain words</strong>
-            <p class="muted" style="margin:8px 0 0">
+            <p class="muted" style="margin:6px 0 0">
               GAIA is the setup app you download and start.<br />
               Your AI Assistant runs in a secure box on this computer (Docker handles that).<br />
               Your chats and settings stay on this computer by default.
@@ -325,33 +483,35 @@
         <section id="zip">
           <h2>What’s in the zip folder</h2>
           <p>After unzipping, you will see several files. Only one starts setup.</p>
-          <table>
-            <thead>
-              <tr><th>File</th><th>What to do</th></tr>
-            </thead>
-            <tbody>
-              <tr class="yes">
-                <td>Start GAIA Personal Setup.command (Mac)<br />Start GAIA Personal Setup.bat (Windows)</td>
-                <td><strong>Double-click this</strong> to start setup.</td>
-              </tr>
-              <tr class="yes">
-                <td>00-START-HERE.txt</td>
-                <td>Read first — short instructions.</td>
-              </tr>
-              <tr class="yes">
-                <td>docs/user-guide.html</td>
-                <td>This help guide (open in your browser).</td>
-              </tr>
-              <tr class="no">
-                <td>gaia-setup-personal / .exe</td>
-                <td>Engine file. Do not start with this alone.</td>
-              </tr>
-              <tr class="no">
-                <td>ui, templates, examples</td>
-                <td>Internal files used by setup. Leave them in the folder.</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>File</th><th>What to do</th></tr>
+              </thead>
+              <tbody>
+                <tr class="yes">
+                  <td>Start GAIA Personal Setup.command (Mac)<br />Start GAIA Personal Setup.bat (Windows)</td>
+                  <td><strong>Double-click this</strong> to start setup.</td>
+                </tr>
+                <tr class="yes">
+                  <td>00-START-HERE.txt</td>
+                  <td>Read first — short instructions.</td>
+                </tr>
+                <tr class="yes">
+                  <td>docs/user-guide.html</td>
+                  <td>This help guide (open in your browser).</td>
+                </tr>
+                <tr class="no">
+                  <td>gaia-setup-personal / .exe</td>
+                  <td>Engine file. Do not start with this alone.</td>
+                </tr>
+                <tr class="no">
+                  <td>ui, templates, examples</td>
+                  <td>Internal files used by setup. Leave them in the folder.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <div class="tip">
             <strong>Important</strong>
             Keep all files together in the same folder. Do not move only the Start file out by itself.
@@ -361,37 +521,39 @@
         <section id="wizard">
           <h2>Using the setup screens</h2>
           <p>The setup page opens on your computer only (not a public website).</p>
-          <table>
-            <thead>
-              <tr><th>Screen</th><th>What to do</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Name your AI Assistant</td>
-                <td>Pick a friendly name (for example Hermione). Add your name if asked.</td>
-              </tr>
-              <tr>
-                <td>Folder access</td>
-                <td>Choose folders with <strong>Browse</strong>, or skip for chat-only.</td>
-              </tr>
-              <tr>
-                <td>AI model</td>
-                <td>Paste your key from <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter</a>.</td>
-              </tr>
-              <tr>
-                <td>Messaging</td>
-                <td>Optional Telegram or Discord bot token.</td>
-              </tr>
-              <tr>
-                <td>Password</td>
-                <td>Dashboard password, at least 10 characters. Save it somewhere safe.</td>
-              </tr>
-              <tr>
-                <td>Review &amp; Launch</td>
-                <td>Check details, then start your AI Assistant.</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Screen</th><th>What to do</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Name your AI Assistant</td>
+                  <td>Pick a friendly name (for example Hermione). Add your name if asked.</td>
+                </tr>
+                <tr>
+                  <td>Folder access</td>
+                  <td>Choose folders with <strong>Browse</strong>, or skip for chat-only.</td>
+                </tr>
+                <tr>
+                  <td>AI model</td>
+                  <td>Paste your key from <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter</a>.</td>
+                </tr>
+                <tr>
+                  <td>Messaging</td>
+                  <td>Optional Telegram or Discord bot token.</td>
+                </tr>
+                <tr>
+                  <td>Password</td>
+                  <td>Dashboard password, at least 10 characters. Save it somewhere safe.</td>
+                </tr>
+                <tr>
+                  <td>Review &amp; Launch</td>
+                  <td>Check details, then start your AI Assistant.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section id="folders">
@@ -401,25 +563,27 @@
             That is not your Documents or Desktop.
           </p>
           <p>If you want it to read your files, you must choose those folders.</p>
-          <table>
-            <thead>
-              <tr><th>Choice</th><th>Meaning</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>No folders</strong></td>
-                <td>Chat only. It cannot see your normal computer files.</td>
-              </tr>
-              <tr>
-                <td><strong>Read-only</strong></td>
-                <td>It can look at files, but not change them. Safest.</td>
-              </tr>
-              <tr>
-                <td><strong>Can edit</strong></td>
-                <td>It can create or change files in that folder. Use only if you want that.</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Choice</th><th>Meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>No folders</strong></td>
+                  <td>Chat only. It cannot see your normal computer files.</td>
+                </tr>
+                <tr>
+                  <td><strong>Read-only</strong></td>
+                  <td>It can look at files, but not change them. Safest.</td>
+                </tr>
+                <tr>
+                  <td><strong>Can edit</strong></td>
+                  <td>It can create or change files in that folder. Use only if you want that.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <div class="warn">
             <strong>Recommendation</strong>
             Start with one <strong>Read-only</strong> folder (for example Projects or Notes).
@@ -476,7 +640,7 @@
           </p>
           <div class="plain-box">
             <strong>Backups are saved on your computer</strong>
-            <p class="mini" style="margin:8px 0 0">
+            <p class="mini" style="margin:6px 0 0">
               Under your home folder → <code>GAIA-Personal/backups</code>
             </p>
           </div>
@@ -509,56 +673,58 @@
 
         <section id="help">
           <h2>If something goes wrong</h2>
-          <table>
-            <thead>
-              <tr><th>What you see</th><th>What to try</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>setup page not found / ui/wizard.html</td>
-                <td>
-                  You probably opened <code>gaia-setup-personal</code> instead of the Start file.
-                  Go back to the unzipped folder and double-click
-                  <strong>Start GAIA Personal Setup.command</strong> (Mac) or
-                  <strong>.bat</strong> (Windows). Keep all files in that folder together.
-                </td>
-              </tr>
-              <tr>
-                <td>Docker not found / not running</td>
-                <td>Install or open Docker Desktop, wait, try again.</td>
-              </tr>
-              <tr>
-                <td>Cannot go to the next screen</td>
-                <td>Read the red error. Common needs: AI key filled in; password at least 10 characters.</td>
-              </tr>
-              <tr>
-                <td>Mac blocks the Start file</td>
-                <td>Right-click → Open → Open.</td>
-              </tr>
-              <tr>
-                <td>Browse button does nothing</td>
-                <td>Start with the Start file (not by opening a random HTML file alone).</td>
-              </tr>
-              <tr>
-                <td>AI Assistant cannot see my files</td>
-                <td>Make sure you selected the folder during setup (and used Browse).</td>
-              </tr>
-              <tr>
-                <td>Dashboard will not open</td>
-                <td>Confirm Docker is running, then open the dashboard link again.</td>
-              </tr>
-              <tr>
-                <td>Logged out when switching AI Assistants</td>
-                <td>
-                  Use <strong>Open dashboard</strong> from the GAIA page (not a bookmarked 127.0.0.1 link).
-                  Each assistant opens as <code>name.localhost:port</code> so logins stay separate.
-                  On Windows, new assistants use higher ports like <code>19121</code> and <code>18643</code>.
-                  GAIA also avoids ports currently in use and Windows reserved/excluded TCP ranges created by
-                  WSL2, Hyper-V, Docker Desktop, or WinNAT.
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>What you see</th><th>What to try</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>setup page not found / ui/wizard.html</td>
+                  <td>
+                    You probably opened <code>gaia-setup-personal</code> instead of the Start file.
+                    Go back to the unzipped folder and double-click
+                    <strong>Start GAIA Personal Setup.command</strong> (Mac) or
+                    <strong>.bat</strong> (Windows). Keep all files in that folder together.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Docker not found / not running</td>
+                  <td>Install or open Docker Desktop, wait, try again.</td>
+                </tr>
+                <tr>
+                  <td>Cannot go to the next screen</td>
+                  <td>Read the red error. Common needs: AI key filled in; password at least 10 characters.</td>
+                </tr>
+                <tr>
+                  <td>Mac blocks the Start file</td>
+                  <td>Right-click → Open → Open.</td>
+                </tr>
+                <tr>
+                  <td>Browse button does nothing</td>
+                  <td>Start with the Start file (not by opening a random HTML file alone).</td>
+                </tr>
+                <tr>
+                  <td>AI Assistant cannot see my files</td>
+                  <td>Make sure you selected the folder during setup (and used Browse).</td>
+                </tr>
+                <tr>
+                  <td>Dashboard will not open</td>
+                  <td>Confirm Docker is running, then open the dashboard link again.</td>
+                </tr>
+                <tr>
+                  <td>Logged out when switching AI Assistants</td>
+                  <td>
+                    Use <strong>Open dashboard</strong> from the GAIA page (not a bookmarked 127.0.0.1 link).
+                    Each assistant opens as <code>name.localhost:port</code> so logins stay separate.
+                    On Windows, new assistants use higher ports like <code>19121</code> and <code>18643</code>.
+                    GAIA also avoids ports currently in use and Windows reserved/excluded TCP ranges created by
+                    WSL2, Hyper-V, Docker Desktop, or WinNAT.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <div class="danger">
             <strong>Do not delete data unless you mean it</strong>
             Avoid any “destroy / delete data” action unless you want to permanently remove the AI Assistant’s private data.
@@ -577,7 +743,7 @@
               Windows: <code>%USERPROFILE%\GAIA-Personal</code>
             </p>
           </div>
-          <ul class="list" style="margin-top:14px">
+          <ul class="list" style="margin-top:16px">
             <li><span class="num">•</span><span>Keys and passwords stay local in that folder.</span></li>
             <li><span class="num">•</span><span>Dashboard access is only on this computer, not the public internet.</span></li>
             <li><span class="num">•</span><span>Selected folders are available only if you allow them.</span></li>
@@ -593,5 +759,49 @@
       Powered by Hermes Agent (Nous Research), which has its own license.
     </footer>
   </div>
+
+  <button class="to-top" id="toTop" type="button" aria-label="Back to top" title="Back to top">↑</button>
+
+  <script>
+    (function () {
+      // Scrollspy: highlight the section currently in view in the side nav.
+      const links = Array.from(document.querySelectorAll("nav.toc a[href^='#']"));
+      const byId = {};
+      links.forEach((a) => { byId[a.getAttribute("href").slice(1)] = a; });
+      const sections = Array.from(document.querySelectorAll("main section[id]"));
+
+      let current = null;
+      function setActive(id) {
+        if (id === current) return;
+        current = id;
+        links.forEach((a) => a.classList.toggle("active", a === byId[id]));
+      }
+
+      if ("IntersectionObserver" in window) {
+        const visible = new Map();
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) visible.set(e.target.id, e.intersectionRatio);
+            else visible.delete(e.target.id);
+          });
+          let best = null, bestTop = Infinity;
+          sections.forEach((s) => {
+            if (!visible.has(s.id)) return;
+            const top = Math.abs(s.getBoundingClientRect().top);
+            if (top < bestTop) { bestTop = top; best = s.id; }
+          });
+          if (best) setActive(best);
+        }, { rootMargin: "-10% 0px -55% 0px", threshold: [0, 0.2, 0.6] });
+        sections.forEach((s) => io.observe(s));
+      }
+
+      // Back-to-top button
+      const toTop = document.getElementById("toTop");
+      window.addEventListener("scroll", () => {
+        toTop.classList.toggle("show", window.scrollY > 600);
+      }, { passive: true });
+      toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    })();
+  </script>
 </body>
 </html>
