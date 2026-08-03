@@ -680,7 +680,7 @@
           <span>Your PC · multiple assistants · folder access</span>
         </div>
       </div>
-      <div class="header-meta" id="headerStepLabel">Step 1 of 7</div>
+      <div class="header-meta" id="headerStepLabel">Step 1 of 6</div>
     </header>
 
     <main>
@@ -706,11 +706,10 @@
             Runs on <strong>this computer</strong> via Docker. Your data stays in your GAIA folder.
           </p>
           <ul class="checklist">
-            <li><span class="mark">1</span><span>Pick folders this assistant may access (Browse…)</span></li>
-            <li><span class="mark">2</span><span>Name your assistant</span></li>
-            <li><span class="mark">3</span><span>Add your LLM API key (you keep billing control)</span></li>
-            <li><span class="mark">4</span><span>Connect Telegram or Discord</span></li>
-            <li><span class="mark">5</span><span>Set a dashboard password</span></li>
+            <li><span class="mark">1</span><span>Name your assistant and pick folders (Browse…)</span></li>
+            <li><span class="mark">2</span><span>Add your LLM API key</span></li>
+            <li><span class="mark">3</span><span>Connect Telegram or Discord</span></li>
+            <li><span class="mark">4</span><span>Set a dashboard password</span></li>
           </ul>
           <div class="note" style="margin-top:1rem">
             <strong>What you’ll need:</strong> an OpenRouter (or compatible) API key, and a bot token from Telegram or Discord.
@@ -718,47 +717,9 @@
           </div>
         </section>
 
-        <section class="step" data-step="1" aria-labelledby="t4fold">
-          <h1 id="t4fold">Folder access</h1>
-          <p class="lede">
-            Start simple: pick the folders this assistant is allowed to use on <strong>this computer</strong>.
-            Tap <strong>Browse…</strong> — no path typing. You can skip and add folders later when creating another assistant.
-          </p>
-          <div class="stack">
-            <div class="note">
-              <strong>Private by default.</strong> Assistant memory/config stays in its own GAIA data folder.
-              Extra folders below are optional bind mounts — prefer <em>read-only</em> unless it must edit files.
-            </div>
-            <div class="field">
-              <label for="folderPath">Folder on this computer</label>
-              <div class="input-row" style="grid-template-columns: 1fr auto auto; gap: 0.45rem;">
-                <input id="folderPath" type="text" placeholder="Browse or paste a path" autocomplete="off" />
-                <button type="button" class="ghost-btn" id="btnBrowseFolder" title="Open system folder picker">Browse…</button>
-                <button type="button" class="ghost-btn" id="btnAddFolder">Add</button>
-              </div>
-              <p class="hint">Use <strong>Browse…</strong> to pick a folder (no typing). Path must exist when you Launch. Run this wizard via <code style="font-family:var(--mono);font-size:0.78rem">gaia-setup-personal wizard</code> so Browse works.</p>
-            </div>
-            <div class="field">
-              <label style="display:flex;gap:0.55rem;align-items:center;font-weight:500;cursor:pointer">
-                <input id="folderReadOnly" type="checkbox" checked style="width:18px;height:18px" />
-                <span>Add as read-only (recommended)</span>
-              </label>
-            </div>
-            <div class="field">
-              <span style="font-size:0.82rem;font-weight:600">Folders for this assistant</span>
-              <div id="folderList" class="stack" style="gap:0.45rem;margin-top:0.35rem"></div>
-              <p class="hint" id="folderEmpty">No extra folders yet — assistant only uses its private data directory.</p>
-            </div>
-            <div class="note warn">
-              <strong>Don’t mount:</strong> your entire home drive, password vaults, or Docker’s engine socket.
-              Prefer a project or documents subfolder.
-            </div>
-          </div>
-        </section>
-
-        <section class="step" data-step="2" aria-labelledby="t1">
-          <h1 id="t1">Name your assistant</h1>
-          <p class="lede">This is how it introduces itself in chat. You can change it later.</p>
+                <section class="step" data-step="1" aria-labelledby="t1">
+          <h1 id="t1">Name your assistant &amp; folders</h1>
+          <p class="lede">Tell us what to call it, then pick folders on this computer it may use. Use <strong>Browse…</strong> — no typing required for paths.</p>
           <div class="stack">
             <div class="field">
               <label for="assistantName">Assistant name <span class="req">*</span></label>
@@ -772,7 +733,7 @@
             <div class="field">
               <label for="ownerEmail">Contact email <span class="req">*</span></label>
               <input id="ownerEmail" type="email" placeholder="you@company.com" autocomplete="email" />
-              <p class="hint">Used for recovery notices from your operator — not sold or shared.</p>
+              <p class="hint">Used for recovery notices — not sold or shared.</p>
             </div>
             <div class="field">
               <span id="useLabel" style="font-size:0.82rem;font-weight:600">Primary use</span>
@@ -801,10 +762,41 @@
                 </button>
               </div>
             </div>
+
+            <div class="divider"></div>
+
+            <div style="font-size:0.82rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-muted)">Folder access</div>
+            <div class="note">
+              <strong>Optional but useful.</strong> Folders you add are mounted into this assistant’s container.
+              Prefer <em>read-only</em> unless it must edit files. Skip if you only need chat for now.
+            </div>
+            <div class="field">
+              <label for="folderPath">Folders on this computer</label>
+              <div class="input-row" style="grid-template-columns: 1fr auto auto; gap: 0.45rem;">
+                <input id="folderPath" type="text" placeholder="Browse or paste a path" autocomplete="off" />
+                <button type="button" class="ghost-btn" id="btnBrowseFolder" title="Open system folder picker">Browse…</button>
+                <button type="button" class="ghost-btn" id="btnAddFolder">Add</button>
+              </div>
+              <p class="hint">Use <strong>Browse…</strong> to pick a folder. Requires <code style="font-family:var(--mono);font-size:0.78rem">gaia-setup-personal wizard</code>.</p>
+            </div>
+            <div class="field">
+              <label style="display:flex;gap:0.55rem;align-items:center;font-weight:500;cursor:pointer">
+                <input id="folderReadOnly" type="checkbox" checked style="width:18px;height:18px" />
+                <span>Add as read-only (recommended)</span>
+              </label>
+            </div>
+            <div class="field">
+              <span style="font-size:0.82rem;font-weight:600">Selected folders</span>
+              <div id="folderList" class="stack" style="gap:0.45rem;margin-top:0.35rem"></div>
+              <p class="hint" id="folderEmpty">None yet — private data only (you can still continue).</p>
+            </div>
+            <div class="note warn">
+              <strong>Don’t mount:</strong> entire home drive, password vaults, or Docker’s engine socket.
+            </div>
           </div>
         </section>
 
-        <section class="step" data-step="3" aria-labelledby="t2">
+        <section class="step" data-step="2" aria-labelledby="t2">
           <h1 id="t2">Connect your AI model</h1>
           <p class="lede">GAIA uses <strong>your</strong> key (BYOK). Usage bills go to your provider account.</p>
           <div class="stack">
@@ -868,7 +860,7 @@
           </div>
         </section>
 
-        <section class="step" data-step="4" aria-labelledby="t3">
+        <section class="step" data-step="3" aria-labelledby="t3">
           <h1 id="t3">Connect messaging</h1>
           <p class="lede">Choose where you’ll talk to your assistant day to day.</p>
           <div class="stack">
@@ -919,7 +911,7 @@
           </div>
         </section>
 
-        <section class="step" data-step="5" aria-labelledby="t5sec">
+        <section class="step" data-step="4" aria-labelledby="t5sec">
           <h1 id="t5sec">Dashboard access</h1>
           <p class="lede">Protect the web panel used for keys, skills, and session review.</p>
           <div class="stack">
@@ -947,7 +939,7 @@
           </div>
         </section>
 
-        <section class="step" data-step="6" aria-labelledby="t6rev">
+        <section class="step" data-step="5" aria-labelledby="t6rev">
           <h1 id="t6rev">Review &amp; launch</h1>
           <p class="lede">Confirm details. Launching creates your private container space (in production).</p>
           <dl class="review" id="reviewList"></dl>
@@ -956,7 +948,7 @@
           </div>
         </section>
 
-        <section class="step" data-step="7" aria-labelledby="t7done">
+        <section class="step" data-step="6" aria-labelledby="t7done">
           <div class="success-hero">
             <div class="success-badge">Setup complete</div>
             <h1 id="t7done">You’re live</h1>
@@ -1002,7 +994,7 @@
 
   <script>
     (function () {
-      const TOTAL_SETUP_STEPS = 7; // 0..5 interactive, 6 = done
+      const TOTAL_SETUP_STEPS = 6; // 0..5 interactive, 6 = done
       const state = {
         step: 0,
         useCase: "personal",
@@ -1014,8 +1006,7 @@
       const steps = Array.from(document.querySelectorAll(".step"));
       const labels = [
         "Welcome",
-        "Folders",
-        "Profile",
+        "Name & folders",
         "AI model",
         "Messaging",
         "Security",
@@ -1118,8 +1109,8 @@
       function validate() {
         clearInvalid();
         const s = state.step;
-        // step 1 = folders (optional — Browse… encouraged)
-        if (s === 2) {
+        // step 1 = name + folders (folders optional)
+        if (s === 1) {
           const name = $("assistantName").value.trim();
           const owner = $("ownerName").value.trim();
           const email = $("ownerEmail").value.trim();
@@ -1127,7 +1118,7 @@
           if (owner.length < 2) return fail("Please enter your name.", ["ownerName"]);
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid contact email.", ["ownerEmail"]);
         }
-        if (s === 3) {
+        if (s === 2) {
           const key = $("apiKey").value.trim();
           if (key.length < 8) return fail("Paste a valid API key.", ["apiKey"]);
           if (state.provider === "other") {
@@ -1135,11 +1126,11 @@
             if (!/^https?:\/\//i.test(url)) return fail("Enter a full API base URL starting with https://", ["baseUrl"]);
           }
         }
-        if (s === 4) {
+        if (s === 3) {
           const token = $("botToken").value.trim();
           if (token.length < 10) return fail("Paste your bot token from Telegram or Discord.", ["botToken"]);
         }
-        if (s === 5) {
+        if (s === 4) {
           const u = $("dashUser").value.trim();
           const p1 = $("dashPass").value;
           const p2 = $("dashPass2").value;
