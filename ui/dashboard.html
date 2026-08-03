@@ -132,6 +132,9 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
+    let lastSignature = "";
+    let pollInFlight = false;
+
     const toast = (msg, err) => {
       const el = $("toast");
       el.textContent = msg;
@@ -154,29 +157,50 @@
       return data;
     }
 
-    async function refresh() {
-      document.body.classList.add("busy");
-      try {
-        const [doc, inst] = await Promise.all([
-          api("/api/doctor"),
-          api("/api/instances"),
-        ]);
-        $("stDocker").textContent = doc.ok ? ("OK" + (doc.dockerVersion ? " · " + doc.dockerVersion : "")) : (doc.docker || "Not ready");
-        $("stDocker").style.color = doc.ok ? "var(--good)" : "var(--danger)";
-        $("stHome").textContent = inst.home || doc.home || "—";
-        const rows = inst.instances || [];
-        $("stCount").textContent = String(rows.length);
-        renderList(rows);
-      } catch (e) {
-        toast(String(e.message || e), true);
-        $("list").innerHTML = `<div class="card empty"><h2>Cannot load dashboard</h2><p>Is the GAIA window still open? ${escapeHtml(String(e.message || e))}</p></div>`;
-      } finally {
-        document.body.classList.remove("busy");
-      }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
     }
 
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    function listSignature(rows) {
+      // Structural identity only (not running state) — avoids full re-render on poll
+      return rows.map((r) => [
+        r.id,
+        r.name || "",
+        r.dashboardPort || "",
+        (r.folders || []).map((f) => (f.label || f.hostPath || "") + ":" + (f.readOnly ? "ro" : "rw")).join("|"),
+      ].join("~")).join("||");
+    }
+
+    function setRunningUI(card, running) {
+      if (!card) return;
+      const prev = card.getAttribute("data-running");
+      const next = running ? "1" : "0";
+      if (prev === next) return;
+      card.setAttribute("data-running", next);
+
+      let badge = card.querySelector("[data-run-badge]");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.setAttribute("data-run-badge", "1");
+        const head = card.querySelector(".card-head");
+        if (head) head.appendChild(badge);
+      }
+      badge.className = running ? "badge-run" : "badge-stop";
+      badge.textContent = running ? "● Running" : "○ Stopped";
+
+      const openBtn = card.querySelector('[data-act="open"]');
+      const startBtn = card.querySelector('[data-act="start"]');
+      const stopBtn = card.querySelector('[data-act="stop"]');
+      if (openBtn) openBtn.disabled = !running;
+      if (startBtn) startBtn.disabled = !!running;
+      if (stopBtn) stopBtn.disabled = !running;
+    }
+
+    function patchStatuses(rows) {
+      rows.forEach((r) => {
+        const card = document.querySelector(`.card[data-id="${CSS.escape(r.id)}"]`);
+        setRunningUI(card, !!r.running);
+      });
     }
 
     function renderList(rows) {
@@ -188,18 +212,16 @@
             <p>Create your first one with the setup wizard.</p>
             <p style="margin-top:14px"><a class="btn primary" href="/setup">Create new AI Assistant</a></p>
           </div>`;
+        lastSignature = "";
         return;
       }
       root.innerHTML = rows.map((r) => {
         const running = !!r.running;
-        const badge = running
-          ? `<span class="badge-run">● Running</span>`
-          : `<span class="badge-stop">○ Stopped</span>`;
         const folders = (r.folders && r.folders.length)
           ? r.folders.map(f => escapeHtml(f.label || f.hostPath)).join(", ")
           : "No extra folders";
         return `
-          <div class="card" data-id="${escapeHtml(r.id)}">
+          <div class="card" data-id="${escapeHtml(r.id)}" data-running="${running ? "1" : "0"}">
             <div class="card-head">
               <div>
                 <div class="name">${escapeHtml(r.name || r.id)}</div>
@@ -209,7 +231,7 @@
                   · ${escapeHtml(folders)}
                 </div>
               </div>
-              ${badge}
+              <span data-run-badge="1" class="${running ? "badge-run" : "badge-stop"}">${running ? "● Running" : "○ Stopped"}</span>
             </div>
             <div class="row-actions">
               <button class="btn good" data-act="open" type="button" ${running ? "" : "disabled"}>Open dashboard</button>
@@ -220,6 +242,57 @@
             </div>
           </div>`;
       }).join("");
+      lastSignature = listSignature(rows);
+    }
+
+    function applyHeader(doc, inst, rows) {
+      const dockerText = doc.ok ? ("OK" + (doc.dockerVersion ? " · " + doc.dockerVersion : "")) : (doc.docker || "Not ready");
+      const dockerEl = $("stDocker");
+      if (dockerEl.textContent !== dockerText) dockerEl.textContent = dockerText;
+      dockerEl.style.color = doc.ok ? "var(--good)" : "var(--danger)";
+      const homeText = inst.home || doc.home || "—";
+      if ($("stHome").textContent !== homeText) $("stHome").textContent = homeText;
+      const countText = String(rows.length);
+      if ($("stCount").textContent !== countText) $("stCount").textContent = countText;
+    }
+
+    /**
+     * @param {{ silent?: boolean, force?: boolean }} opts
+     * silent: background poll — no dimming / busy state
+     * force: always rebuild cards (after start/stop/remove)
+     */
+    async function refresh(opts = {}) {
+      const silent = !!opts.silent;
+      const force = !!opts.force;
+      if (silent && pollInFlight) return;
+      if (silent) pollInFlight = true;
+      if (!silent) document.body.classList.add("busy");
+      try {
+        const [doc, inst] = await Promise.all([
+          api("/api/doctor"),
+          api("/api/instances"),
+        ]);
+        const rows = inst.instances || [];
+        applyHeader(doc, inst, rows);
+
+        const sig = listSignature(rows);
+        const needFull = force || sig !== lastSignature || !$("list").querySelector(".card[data-id]");
+        if (needFull) {
+          renderList(rows);
+        } else {
+          patchStatuses(rows);
+        }
+      } catch (e) {
+        if (!silent) {
+          toast(String(e.message || e), true);
+          $("list").innerHTML = `<div class="card empty"><h2>Cannot load dashboard</h2><p>Is the GAIA window still open? ${escapeHtml(String(e.message || e))}</p></div>`;
+          lastSignature = "";
+        }
+        // silent poll failures stay quiet to avoid toast spam
+      } finally {
+        if (!silent) document.body.classList.remove("busy");
+        if (silent) pollInFlight = false;
+      }
     }
 
     async function act(id, action) {
@@ -249,7 +322,7 @@
           });
           toast(deleteData ? "Removed " + id + " and data" : "Removed " + id + " (data kept)");
         }
-        await refresh();
+        await refresh({ force: true });
       } catch (e) {
         toast(String(e.message || e), true);
       } finally {
@@ -259,24 +332,24 @@
 
     $("list").addEventListener("click", (ev) => {
       const btn = ev.target.closest("button[data-act]");
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const card = btn.closest("[data-id]");
       if (!card) return;
       act(card.getAttribute("data-id"), btn.getAttribute("data-act"));
     });
-    $("btnRefresh").onclick = () => refresh();
+    $("btnRefresh").onclick = () => refresh({ force: true });
     $("btnDoctor").onclick = async () => {
       try {
         const d = await api("/api/doctor");
         toast(d.ok ? "System OK — Docker ready" : ("Problem: " + (d.docker || "check Docker")), !d.ok);
-        await refresh();
+        await refresh({ force: true });
       } catch (e) {
         toast(String(e.message || e), true);
       }
     };
 
-    refresh();
-    setInterval(refresh, 15000);
+    refresh({ force: true });
+    setInterval(() => refresh({ silent: true }), 15000);
   </script>
 </body>
 </html>
