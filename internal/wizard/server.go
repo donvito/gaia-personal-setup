@@ -34,6 +34,7 @@ func (s *Server) handler() http.Handler {
 	})
 	mux.HandleFunc("/api/provision", s.handleProvision)
 	mux.HandleFunc("/api/instances", s.handleInstances)
+	mux.HandleFunc("/api/pick-folder", s.handlePickFolder)
 	mux.HandleFunc("/", s.handleUI)
 	return mux
 }
@@ -59,6 +60,37 @@ func (s *Server) handleInstances(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "instances": man.Instances})
+}
+
+// handlePickFolder opens a native OS folder dialog (must run gaia-setup-personal wizard, not file://).
+func (s *Server) handlePickFolder(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodPost {
+		http.Error(w, "GET or POST", http.StatusMethodNotAllowed)
+		return
+	}
+	path, err := PickFolder()
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":      false,
+			"error":   err.Error(),
+			"path":    "",
+			"cancelled": false,
+		})
+		return
+	}
+	if path == "" {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":        true,
+			"cancelled": true,
+			"path":      "",
+		})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":        true,
+		"cancelled": false,
+		"path":      path,
+	})
 }
 
 func (s *Server) handleProvision(w http.ResponseWriter, r *http.Request) {

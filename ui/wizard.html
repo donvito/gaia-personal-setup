@@ -898,12 +898,13 @@
               Extra folders below are optional bind mounts — prefer <em>read-only</em> unless it must edit files.
             </div>
             <div class="field">
-              <label for="folderPath">Folder path on this computer</label>
-              <div class="input-row">
-                <input id="folderPath" type="text" placeholder="e.g. ~/Documents/Projects or C:\Users\You\Documents" autocomplete="off" />
+              <label for="folderPath">Folder on this computer</label>
+              <div class="input-row" style="grid-template-columns: 1fr auto auto; gap: 0.45rem;">
+                <input id="folderPath" type="text" placeholder="Browse or paste a path" autocomplete="off" />
+                <button type="button" class="ghost-btn" id="btnBrowseFolder" title="Open system folder picker">Browse…</button>
                 <button type="button" class="ghost-btn" id="btnAddFolder">Add</button>
               </div>
-              <p class="hint">Absolute path or ~/… — folder must already exist when you Launch.</p>
+              <p class="hint">Use <strong>Browse…</strong> to pick a folder (no typing). Path must exist when you Launch. Run this wizard via <code style="font-family:var(--mono);font-size:0.78rem">gaia-setup-personal wizard</code> so Browse works.</p>
             </div>
             <div class="field">
               <label style="display:flex;gap:0.55rem;align-items:center;font-weight:500;cursor:pointer">
@@ -1222,6 +1223,48 @@
         $("errorBanner").classList.remove("show");
         renderFolders();
       }
+
+      
+      async function browseFolder() {
+        const btn = $("btnBrowseFolder");
+        const prev = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "…";
+        $("errorBanner").classList.remove("show");
+        try {
+          const endpoints = ["/api/pick-folder", "http://127.0.0.1:8788/api/pick-folder"];
+          let data = null;
+          let lastErr = null;
+          for (const url of endpoints) {
+            try {
+              const res = await fetch(url, { method: "POST" });
+              data = await res.json();
+              if (data) break;
+            } catch (e) {
+              lastErr = e;
+            }
+          }
+          if (!data) {
+            fail(
+              "Browse needs the local installer. Run: gaia-setup-personal wizard  — then open http://127.0.0.1:8788 (not a saved HTML file)."
+            );
+            return;
+          }
+          if (data.cancelled) return;
+          if (!data.ok || !data.path) {
+            fail(data.error || "Could not open folder picker. You can still paste a path.");
+            return;
+          }
+          $("folderPath").value = data.path;
+          // auto-add for fewer clicks
+          addFolderFromInput();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = prev;
+        }
+      }
+
+      $("btnBrowseFolder").addEventListener("click", () => { browseFolder(); });
 
       $("btnAddFolder").addEventListener("click", addFolderFromInput);
       $("folderPath").addEventListener("keydown", (e) => {
