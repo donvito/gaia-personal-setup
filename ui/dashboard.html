@@ -70,6 +70,38 @@
       background: rgba(255,250,242,.95); border: 1px solid var(--line); border-radius: var(--radius);
       box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px;
     }
+    #list { display: grid; gap: 12px; }
+    .instance-card {
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 0;
+    }
+    .assistant-tile {
+      aspect-ratio: 1 / 1;
+      min-height: 148px;
+      border-radius: 14px;
+      border: 1px solid rgba(246,141,49,.28);
+      background:
+        radial-gradient(circle at 24% 18%, rgba(246,141,49,.24), transparent 42%),
+        linear-gradient(145deg, #fff8ee, #f1e5d5);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.65);
+    }
+    .tile-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--accent); color: #241305;
+      font-size: 20px; font-weight: 900;
+      box-shadow: 0 10px 22px rgba(246,141,49,.28);
+    }
+    .tile-name { font-size: 18px; font-weight: 900; letter-spacing: -.03em; line-height: 1.05; word-break: break-word; }
+    .tile-id { margin-top: 5px; font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-all; }
+    .card-body { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
     .card-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: flex-start; }
     .name { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
     .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
@@ -77,6 +109,7 @@
     .badge-run, .badge-stop {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      white-space: nowrap;
     }
     .badge-run { background: rgba(17,122,77,.12); color: var(--good); }
     .badge-stop { background: rgba(109,101,93,.12); color: var(--muted); }
@@ -97,6 +130,8 @@
     footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px; }
     @media (max-width: 720px) {
       .status { grid-template-columns: 1fr; }
+      .instance-card { grid-template-columns: 1fr; }
+      .assistant-tile { aspect-ratio: auto; min-height: 120px; }
     }
   </style>
 </head>
@@ -221,24 +256,32 @@
           ? r.folders.map(f => escapeHtml(f.label || f.hostPath)).join(", ")
           : "No extra folders";
         return `
-          <div class="card" data-id="${escapeHtml(r.id)}" data-running="${running ? "1" : "0"}">
-            <div class="card-head">
+          <div class="card instance-card" data-id="${escapeHtml(r.id)}" data-running="${running ? "1" : "0"}">
+            <div class="assistant-tile">
+              <div class="tile-mark">${escapeHtml((r.name || r.id || "A").slice(0,1).toUpperCase())}</div>
               <div>
-                <div class="name">${escapeHtml(r.name || r.id)}</div>
-                <div class="meta">
-                  id <code>${escapeHtml(r.id)}</code>
-                  · port <code>${r.dashboardPort || "—"}</code>
-                  · ${escapeHtml(folders)}
-                </div>
+                <div class="tile-name">${escapeHtml(r.name || r.id)}</div>
+                <div class="tile-id">${escapeHtml(r.id)}</div>
               </div>
-              <span data-run-badge="1" class="${running ? "badge-run" : "badge-stop"}">${running ? "● Running" : "○ Stopped"}</span>
             </div>
-            <div class="row-actions">
-              <button class="btn good" data-act="open" type="button" ${running ? "" : "disabled"}>Open dashboard</button>
-              <button class="btn" data-act="start" type="button" ${running ? "disabled" : ""}>Start</button>
-              <button class="btn warn" data-act="stop" type="button" ${running ? "" : "disabled"}>Stop</button>
-              <button class="btn" data-act="update" type="button">Update</button>
-              <button class="btn danger" data-act="remove" type="button">Remove</button>
+            <div class="card-body">
+              <div class="card-head">
+                <div>
+                  <div class="name">${escapeHtml(r.name || r.id)}</div>
+                  <div class="meta">
+                    dashboard <code>${escapeHtml(r.dashboardUrl || (r.dashboardPort ? "http://" + r.id + ".localhost:" + r.dashboardPort : "—"))}</code>
+                    <br />folders <code>${escapeHtml(folders)}</code>
+                  </div>
+                </div>
+                <span data-run-badge="1" class="${running ? "badge-run" : "badge-stop"}">${running ? "● Running" : "○ Stopped"}</span>
+              </div>
+              <div class="row-actions">
+                <button class="btn good" data-act="open" type="button" ${running ? "" : "disabled"}>Open dashboard</button>
+                <button class="btn" data-act="start" type="button" ${running ? "disabled" : ""}>Start</button>
+                <button class="btn warn" data-act="stop" type="button" ${running ? "" : "disabled"}>Stop</button>
+                <button class="btn" data-act="update" type="button">Update</button>
+                <button class="btn danger" data-act="remove" type="button">Remove</button>
+              </div>
             </div>
           </div>`;
       }).join("");
