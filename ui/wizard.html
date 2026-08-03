@@ -3,52 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GAIA Personal — Set up your assistant</title>
+  <title>GAIA Personal — Create AI Assistant</title>
   <style>
     :root {
-      --bg: #f6f4f1;
-      --bg-elevated: #ffffff;
-      --ink: #1a1c1e;
-      --ink-muted: #5c636a;
-      --ink-faint: #8b929a;
-      --line: #e4e0d9;
-      --line-strong: #cfc8bc;
-      --accent: #0f6e56;
-      --accent-hover: #0b5844;
-      --accent-soft: #e6f3ee;
-      --accent-ink: #0a4a39;
-      --danger: #a33b2b;
-      --danger-soft: #fceeed;
-      --warn: #8a5a12;
-      --warn-soft: #faf0dd;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 1px 2px rgba(26, 28, 30, 0.04), 0 12px 32px rgba(26, 28, 30, 0.06);
-      --font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
-      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      /* Synced with ui/dashboard.html — donvitocodes warm cream + orange */
+      --bg: #f7f4ee;
+      --bg-elevated: #fffaf2;
+      --ink: #1e1b17;
+      --ink-muted: #6d655d;
+      --ink-faint: #8a8176;
+      --line: #ded4c7;
+      --line-strong: #c9b8a4;
+      --accent: #f68d31;
+      --accent-hover: #e07a1f;
+      --accent-soft: rgba(246, 141, 49, 0.14);
+      --accent-ink: #b85b10;
+      --danger: #b42318;
+      --danger-soft: rgba(180, 35, 24, 0.08);
+      --warn: #9a5a00;
+      --warn-soft: rgba(246, 141, 49, 0.12);
+      --good: #117a4d;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 18px 50px rgba(34, 25, 14, 0.12);
+      --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --step-max: 720px;
       --label-w: 140px;
+      --btn-on-accent: #241305;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #121416;
-        --bg-elevated: #1c1f22;
-        --ink: #f0eeea;
-        --ink-muted: #a8aeb4;
-        --ink-faint: #6f767d;
-        --line: #2c3136;
-        --line-strong: #3d444b;
-        --accent: #3dba96;
-        --accent-hover: #54cba8;
-        --accent-soft: #16352c;
-        --accent-ink: #b8f0dc;
-        --danger: #e88a7a;
-        --danger-soft: #3a221e;
+        --bg: #161310;
+        --bg-elevated: #221c16;
+        --ink: #f5efe6;
+        --ink-muted: #b5a89a;
+        --ink-faint: #8a7d70;
+        --line: #3a322a;
+        --line-strong: #52463b;
+        --accent: #f68d31;
+        --accent-hover: #ff9f4a;
+        --accent-soft: rgba(246, 141, 49, 0.18);
+        --accent-ink: #ffc07a;
+        --danger: #f0a090;
+        --danger-soft: rgba(180, 35, 24, 0.22);
         --warn: #e0b46a;
-        --warn-soft: #332818;
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 16px 40px rgba(0, 0, 0, 0.35);
+        --warn-soft: rgba(246, 141, 49, 0.14);
+        --good: #3dba7a;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        --btn-on-accent: #241305;
       }
     }
 
@@ -59,10 +64,19 @@
     body {
       margin: 0;
       font-family: var(--sans);
-      background: var(--bg);
+      background:
+        radial-gradient(circle at top left, rgba(246,141,49,.16), transparent 28rem),
+        linear-gradient(180deg, #fbf7ef 0%, var(--bg) 42%);
       color: var(--ink);
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background:
+          radial-gradient(circle at top left, rgba(246,141,49,.12), transparent 28rem),
+          linear-gradient(180deg, #1a1510 0%, var(--bg) 50%);
+      }
     }
 
     .shell {
@@ -97,19 +111,15 @@
     .brand-mark {
       width: 28px;
       height: 28px;
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--accent);
-      color: #fff;
+      color: var(--btn-on-accent);
       display: grid;
       place-items: center;
-      font-family: var(--font);
-      font-weight: 700;
+      font-family: var(--sans);
+      font-weight: 800;
       font-size: 0.95rem;
       flex-shrink: 0;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .brand-mark { color: #0a1f18; }
     }
 
     .brand-text {
@@ -213,7 +223,7 @@
 
     /* Card */
     .card {
-      background: var(--bg-elevated);
+      background: rgba(255, 250, 242, 0.95);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
@@ -546,14 +556,16 @@
 
     .btn-primary {
       background: var(--accent);
-      color: #fff;
+      color: var(--btn-on-accent);
+      border-color: var(--accent);
     }
 
-    @media (prefers-color-scheme: dark) {
-      .btn-primary { color: #062018; }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: var(--btn-on-accent);
+      border-color: var(--accent-hover);
     }
 
-    .btn-primary:hover { background: var(--accent-hover); }
     .btn-primary:disabled {
       opacity: 0.45;
       cursor: not-allowed;
@@ -915,6 +927,13 @@
       color: var(--ink-faint);
       line-height: 1.35;
     }
+  
+    @media (prefers-color-scheme: dark) {
+      .card { background: rgba(34, 28, 22, 0.96); }
+      header.app-header {
+        background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      }
+    }
   </style>
 </head>
 <body>
@@ -923,11 +942,14 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">G</div>
         <div class="brand-text">
-          <strong>GAIA Personal</strong>
-          <span>Your PC · multiple assistants · folder access</span>
+          <strong>GAIA Personal AI Assistant</strong>
+          <span>Create new · donvitocodes.com</span>
         </div>
       </div>
-      <div class="header-meta" id="headerStepLabel">Step 1 of 6</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <a href="/" style="font-size:0.8rem;font-weight:700;color:var(--accent-ink);text-decoration:none">← Assistants</a>
+        <div class="header-meta" id="headerStepLabel">Step 1 of 6</div>
+      </div>
     </header>
 
     <main>
@@ -1221,9 +1243,9 @@
     </main>
 
     <footer class="app-footer">
-      GAIA Personal setup · Assistant runtime powered by open-source
-      <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener">Hermes Agent</a>
-      from Nous Research · Not an official Nous product UI
+      <a href="/" style="margin-right:0.75rem">← My AI Assistants</a>
+      · Brand <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>
+      · Runtime <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener">Hermes Agent</a>
     </footer>
   </div>
 
