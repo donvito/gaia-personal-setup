@@ -1,0 +1,26 @@
+========================================
+  START HERE
+  GAIA Personal AI Assistant Setup
+  donvitocodes.com
+========================================
+
+1) Install Docker Desktop and open it
+   https://www.docker.com/products/docker-desktop/
+
+2) Double-click this file:
+
+   >>>  Start GAIA Personal Setup.command   <<<
+
+   Mac tip: if blocked, right-click → Open → Open
+
+3) Keep the small Terminal window open.
+   Your browser opens the setup page.
+
+4) Need help? Open:
+   docs/user-guide.html
+
+----------------------------------------
+Do NOT double-click "gaia-setup-personal"
+(that is the engine file; the Start file
+runs it for you).
+----------------------------------------

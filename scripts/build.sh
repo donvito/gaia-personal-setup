@@ -33,18 +33,40 @@ copy_common() {
   if [[ -f docs/user-guide.html ]]; then
     cp docs/user-guide.html "$d/docs/"
   fi
-  # Small pointer file for website / support
-  cat > "$d/WHERE-TO-START.txt" <<EOF
-GAIA Personal AI Assistant Setup v${VERSION_NUM}
-Brand: ${BRAND_URL}
+  # Pointer files so unzipped folder is obvious for non-technical users
+  cat > "$d/00-START-HERE.txt" <<EOF
+========================================
+  START HERE
+  GAIA Personal AI Assistant Setup v${VERSION_NUM}
+  ${BRAND_URL}
+========================================
 
-Mac:     double-click "Start GAIA Personal Setup.command"
-Windows: double-click "Start GAIA Personal Setup.bat"
-Linux:   run ./start-gaia-personal-setup.sh
+1) Install Docker Desktop and open it
+   https://www.docker.com/products/docker-desktop/
 
-User guide: docs/user-guide.html
-Need Docker Desktop running: https://www.docker.com/products/docker-desktop/
+2) Double-click:
+
+   Mac:     Start GAIA Personal Setup.command
+   Windows: Start GAIA Personal Setup.bat
+   Linux:   start-gaia-personal-setup.sh
+
+   Mac tip: if blocked, right-click → Open → Open
+
+3) Keep the small window open. Browser opens setup.
+
+4) Help: open docs/user-guide.html
+
+----------------------------------------
+Do NOT double-click "gaia-setup-personal"
+or "gaia-setup-personal.exe" first.
+Use the Start file above — it runs the app.
+----------------------------------------
 EOF
+  cp "$d/00-START-HERE.txt" "$d/WHERE-TO-START.txt"
+  if [[ -f packaging/START-HERE.txt ]]; then
+    # keep packaging copy as template reference only
+    true
+  fi
 }
 
 bundle_unix() {
