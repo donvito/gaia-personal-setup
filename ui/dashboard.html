@@ -476,6 +476,17 @@
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
     }
 
+    // Doctor reporting ok:false (e.g. Docker missing) is a status to display,
+    // not a fatal error — never let it blank the whole dashboard.
+    async function fetchDoctor() {
+      try {
+        const res = await fetch("/api/doctor");
+        return await res.json();
+      } catch (e) {
+        return { ok: false, docker: String(e.message || e) };
+      }
+    }
+
     function setLive(ok) {
       const dot = $("liveDot");
       dot.classList.toggle("err", !ok);
@@ -683,7 +694,7 @@
       if (!silent && firstLoadDone) document.body.classList.add("busy");
       try {
         const [doc, inst] = await Promise.all([
-          api("/api/doctor"),
+          fetchDoctor(),
           api("/api/instances"),
         ]);
         setLive(true);
@@ -777,13 +788,9 @@
 
     $("btnRefresh").onclick = () => refresh({ force: true });
     $("btnDoctor").onclick = async () => {
-      try {
-        const d = await api("/api/doctor");
-        toast(d.ok ? "System OK — Docker ready" : ("Problem: " + (d.docker || "check Docker")), !d.ok);
-        await refresh({ force: true });
-      } catch (e) {
-        toast(String(e.message || e), true);
-      }
+      const d = await fetchDoctor();
+      toast(d.ok ? "System OK — Docker ready" : ("Problem: " + (d.docker || "check Docker")), !d.ok);
+      await refresh({ force: true });
     };
 
     renderSkeleton();
