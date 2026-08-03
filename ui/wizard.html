@@ -1146,7 +1146,8 @@
           const token = $("botToken").value.trim();
           if (token.length < 10) return fail("Paste your bot token from Telegram or Discord.", ["botToken"]);
         }
-        if (s === 4) {
+        // step 4 = folders (optional — no required fields)
+        if (s === 5) {
           const u = $("dashUser").value.trim();
           const p1 = $("dashPass").value;
           const p2 = $("dashPass2").value;
