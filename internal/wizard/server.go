@@ -37,6 +37,7 @@ func (s *Server) handler() http.Handler {
 	})
 	mux.HandleFunc("/api/provision", s.handleProvision)
 	mux.HandleFunc("/api/pick-folder", s.handlePickFolder)
+	mux.HandleFunc("/api/openrouter/models", s.handleOpenRouterModels)
 	s.registerManageRoutes(mux)
 	mux.HandleFunc("/setup", s.handleSetupUI)
 	mux.HandleFunc("/dashboard", s.handleDashboardUI)

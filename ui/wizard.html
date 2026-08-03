@@ -465,6 +465,48 @@
     .model-meta {
       display: flex; flex-wrap: wrap; gap: 0.45rem 0.75rem; align-items: center; margin-top: 0.25rem;
     }
+    .model-search-results {
+      margin-top: 0.45rem;
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+    }
+    .model-search-results:empty { display: none; }
+    .model-hit {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 0.75rem;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      padding: 0.55rem 0.65rem;
+      cursor: pointer;
+      font: inherit;
+    }
+    .model-hit:last-child { border-bottom: 0; }
+    .model-hit:hover, .model-hit:focus {
+      background: var(--accent-soft);
+      outline: none;
+    }
+    .model-hit strong { font-size: 0.84rem; display: block; }
+    .model-hit code { font-size: 0.72rem; color: var(--ink-muted); }
+    .model-hit .price { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-faint); align-self: center; }
+    .model-selected {
+      margin-top: 0.55rem;
+      display: flex;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+    }
 
     .choice .tag {
       font-size: 0.7rem;
@@ -1181,20 +1223,33 @@
                 <button type="button" class="choice" data-field="modelPick" data-value="custom" aria-pressed="false">
                   <span class="choice-radio" aria-hidden="true"></span>
                   <span>
-                    <h3>Custom model</h3>
-                    <p>Paste any OpenRouter model id (or other provider id).</p>
+                    <h3>Search OpenRouter models</h3>
+                    <p>Type to search the live OpenRouter catalog and pick an exact model id.</p>
                   </span>
                 </button>
               </div>
               <p class="hint">Prices are OpenRouter list estimates (USD per 1M tokens). Actual bill can vary by provider route and cache hits.</p>
             </div>
 
-            <div class="field" id="customModelField" hidden>
-              <label for="customModelId">Custom model id <span class="req">*</span></label>
+            <div class="field field-block" id="customModelField" hidden>
+              <label for="modelSearch">Search models <span class="req">*</span></label>
               <div class="field-control">
-                <input id="customModelId" type="text" placeholder="provider/model-name" autocomplete="off" spellcheck="false" />
+                <input id="modelSearch" type="search" placeholder="Type name or id — e.g. deepseek, qwen, grok" autocomplete="off" spellcheck="false" />
               </div>
-              <p class="hint">Example: <code>deepseek/deepseek-v4-pro</code> · Browse <a href="https://openrouter.ai/models" target="_blank" rel="noopener">openrouter.ai/models</a></p>
+              <div id="modelSearchStatus" class="hint" style="margin-top:0.35rem">Start typing to search OpenRouter…</div>
+              <div id="modelSearchResults" class="model-search-results" role="listbox" aria-label="OpenRouter model results"></div>
+              <div id="modelSelectedBox" class="model-selected" hidden>
+                <div>
+                  <strong id="modelSelectedName">—</strong>
+                  <div class="hint" style="margin:0.15rem 0 0"><code id="modelSelectedId">—</code>
+                    · <a id="modelSelectedLink" href="#" target="_blank" rel="noopener">OpenRouter card ↗</a>
+                    · <span id="modelSelectedPrice"></span>
+                  </div>
+                </div>
+                <button type="button" class="ghost-btn" id="modelClearPick">Change</button>
+              </div>
+              <input type="hidden" id="customModelId" value="" />
+              <p class="hint">Results come from OpenRouter’s model list via your local GAIA app (so ids stay exact).</p>
             </div>
 
             <!-- hidden resolved value for collect/review -->
@@ -1353,6 +1408,11 @@
         if (!el) return "";
         return String(el.value || "").trim();
       }
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[c]);
+      }
       const steps = Array.from(document.querySelectorAll(".step"));
       const labels = [
         "Welcome",
@@ -1386,7 +1446,11 @@
           if (custom) custom.hidden = value !== "custom";
           syncModelId();
           if (value === "custom") {
-            try { $("customModelId").focus(); } catch (_) {}
+            try { $("modelSearch").focus(); } catch (_) {}
+            // warm cache / show starters
+            searchOpenRouterModels($("modelSearch") ? $("modelSearch").value : "");
+          } else {
+            clearModelSearchUI(false);
           }
         }
       }
@@ -1406,13 +1470,121 @@
         return fieldVal("modelId");
       }
 
+      function fmtPrice(m) {
+        const a = Number(m.promptPerM || 0);
+        const b = Number(m.completionPerM || 0);
+        if (!a && !b) return "";
+        const fa = a >= 1 ? a.toFixed(2) : a.toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
+        const fb = b >= 1 ? b.toFixed(2) : b.toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
+        return `~$${fa} in / $${fb} out per 1M`;
+      }
+
+      function clearModelSearchUI(clearValue) {
+        const res = $("modelSearchResults");
+        const st = $("modelSearchStatus");
+        const box = $("modelSelectedBox");
+        if (res) res.innerHTML = "";
+        if (st) st.textContent = "Start typing to search OpenRouter…";
+        if (box) box.hidden = true;
+        if (clearValue) {
+          if ($("customModelId")) $("customModelId").value = "";
+          if ($("modelSearch")) $("modelSearch").value = "";
+          syncModelId();
+        }
+      }
+
+      function showSelectedModel(m) {
+        $("customModelId").value = m.id || "";
+        syncModelId();
+        const box = $("modelSelectedBox");
+        box.hidden = false;
+        $("modelSelectedName").textContent = m.name || m.id;
+        $("modelSelectedId").textContent = m.id;
+        $("modelSelectedLink").href = m.url || ("https://openrouter.ai/" + m.id);
+        $("modelSelectedPrice").textContent = fmtPrice(m);
+        $("modelSearchResults").innerHTML = "";
+        $("modelSearchStatus").textContent = "Model selected. You can continue.";
+        $("errorBanner").classList.remove("show");
+      }
+
+      let modelSearchTimer = null;
+      let modelSearchSeq = 0;
+      async function searchOpenRouterModels(q) {
+        const status = $("modelSearchStatus");
+        const root = $("modelSearchResults");
+        if (!status || !root) return;
+        const seq = ++modelSearchSeq;
+        status.textContent = "Searching OpenRouter…";
+        try {
+          const url = "/api/openrouter/models?q=" + encodeURIComponent(q || "") + "&limit=30";
+          const res = await fetch(url);
+          const data = await res.json();
+          if (seq !== modelSearchSeq) return;
+          if (!data.ok) {
+            status.textContent = data.error || "Could not load OpenRouter models.";
+            root.innerHTML = "";
+            return;
+          }
+          const models = data.models || [];
+          if (!models.length) {
+            status.textContent = q ? ("No models match “" + q + "”.") : "No models returned.";
+            root.innerHTML = "";
+            return;
+          }
+          status.textContent = (q ? ("Results for “" + q + "”") : "Suggestions") + " · " + models.length + " shown" + (data.total ? (" of " + data.total) : "");
+          root.innerHTML = models.map((m) => {
+            const price = fmtPrice(m);
+            return `<button type="button" class="model-hit" role="option" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name || m.id)}" data-url="${escapeHtml(m.url || "")}" data-pin="${m.promptPerM || 0}" data-pout="${m.completionPerM || 0}">
+              <span><strong>${escapeHtml(m.name || m.id)}</strong><code>${escapeHtml(m.id)}</code></span>
+              <span class="price">${escapeHtml(price)}</span>
+            </button>`;
+          }).join("");
+        } catch (e) {
+          if (seq !== modelSearchSeq) return;
+          status.textContent = "Search failed — is GAIA still running? " + (e.message || e);
+          root.innerHTML = "";
+        }
+      }
+
       document.querySelectorAll(".choice").forEach((btn) => {
         btn.addEventListener("click", () => setChoice(btn.dataset.field, btn.dataset.value));
       });
-      const customModelEl = $("customModelId");
-      if (customModelEl) {
-        customModelEl.addEventListener("input", () => {
-          if (state.modelPick === "custom") syncModelId();
+
+      const modelSearchEl = $("modelSearch");
+      if (modelSearchEl) {
+        modelSearchEl.addEventListener("input", () => {
+          const q = modelSearchEl.value;
+          clearTimeout(modelSearchTimer);
+          modelSearchTimer = setTimeout(() => searchOpenRouterModels(q), 220);
+        });
+        modelSearchEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const first = $("modelSearchResults") && $("modelSearchResults").querySelector(".model-hit");
+            if (first) first.click();
+          }
+        });
+      }
+      const resultsEl = $("modelSearchResults");
+      if (resultsEl) {
+        resultsEl.addEventListener("click", (ev) => {
+          const btn = ev.target.closest(".model-hit");
+          if (!btn) return;
+          showSelectedModel({
+            id: btn.getAttribute("data-id"),
+            name: btn.getAttribute("data-name"),
+            url: btn.getAttribute("data-url"),
+            promptPerM: Number(btn.getAttribute("data-pin") || 0),
+            completionPerM: Number(btn.getAttribute("data-pout") || 0),
+          });
+        });
+      }
+      const clearPick = $("modelClearPick");
+      if (clearPick) {
+        clearPick.addEventListener("click", () => {
+          clearModelSearchUI(true);
+          try { $("modelSearch").focus(); } catch (_) {}
+          searchOpenRouterModels("");
         });
       }
 
@@ -1513,10 +1685,10 @@
           syncModelId();
           const mid = resolvedModelId();
           if (!mid || mid.length < 3) {
-            return fail("Choose a model or enter a custom model id.", state.modelPick === "custom" ? ["customModelId"] : []);
+            return fail(state.modelPick === "custom" ? "Search and select a model from the OpenRouter list." : "Choose a model.", state.modelPick === "custom" ? ["modelSearch"] : []);
           }
-          if (state.modelPick === "custom" && !mid.includes("/") && state.provider === "openrouter") {
-            return fail("OpenRouter model ids look like provider/model (example: deepseek/deepseek-v4-flash-0731).", ["customModelId"]);
+          if (state.modelPick === "custom" && !mid.includes("/")) {
+            return fail("Pick a model from the search results (OpenRouter ids look like provider/model).", ["modelSearch"]);
           }
         }
         if (s === 3) {
