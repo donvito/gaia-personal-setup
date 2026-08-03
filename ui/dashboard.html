@@ -31,7 +31,7 @@
     }
     a { color: var(--accent-dark); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .shell { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 48px; }
+    .shell { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 48px; }
     header {
       display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between;
       margin-bottom: 18px;
@@ -93,8 +93,9 @@
     }
     #list { display: grid; gap: 12px; }
     #list.grid-view {
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      align-items: stretch;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      justify-content: start;
     }
     #list.list-view { grid-template-columns: 1fr; }
     .instance-card {
@@ -103,43 +104,61 @@
       gap: 16px;
       align-items: stretch;
       margin-bottom: 0;
+      overflow: hidden;
     }
     #list.grid-view .instance-card {
       display: flex;
       flex-direction: column;
-      aspect-ratio: 1 / 1;
-      min-height: 255px;
-      padding: 14px;
+      width: 100%;
+      min-height: 380px;
+      padding: 16px;
     }
     #list.grid-view .assistant-tile {
       aspect-ratio: auto;
-      min-height: 0;
-      flex: 1;
+      min-height: 112px;
+      flex: 0 0 auto;
+      padding: 12px;
     }
+    #list.grid-view .tile-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      font-size: 18px;
+    }
+    #list.grid-view .tile-name {
+      font-size: 24px;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #list.grid-view .tile-id { display: none; }
     #list.grid-view .card-body {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
       margin-top: 10px;
+      min-height: 0;
     }
     #list.grid-view .name { display: none; }
     #list.grid-view .card-head { align-items: center; }
     #list.grid-view .meta {
-      font-size: 12px;
-      line-height: 1.35;
-      max-height: 40px;
-      overflow: hidden;
+      display: none;
     }
-    #list.grid-view .meta .folders-line { display: none; }
     #list.grid-view .row-actions {
       margin-top: 10px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
     }
     #list.grid-view .row-actions .btn {
-      min-height: 34px;
-      padding: 6px 8px;
-      font-size: 13px;
+      min-height: 42px;
+      padding: 7px 8px;
+      font-size: 14px;
+      line-height: 1.1;
     }
+    #list.grid-view .row-actions .btn[data-act="open"] { grid-column: 1 / -1; }
     #list.grid-view .row-actions .btn[data-act="remove"] { grid-column: 1 / -1; }
     .assistant-tile {
       aspect-ratio: 1 / 1;
@@ -191,6 +210,9 @@
     #toast.err { background: #5c1712; }
     .busy { opacity: .7; pointer-events: none; }
     footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px; }
+    @media (max-width: 980px) {
+      #list.grid-view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 720px) {
       .status { grid-template-columns: 1fr; }
       .instance-card { grid-template-columns: 1fr; }
