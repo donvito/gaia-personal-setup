@@ -41,6 +41,14 @@ docs/user-guide.html
 
 It covers install, Docker, the setup wizard, folder access, upgrades, backups, and troubleshooting.
 
+## Need help installing?
+
+If you need help using this installer, I can help:
+[https://www.donvitocodes.com/gaia](https://www.donvitocodes.com/gaia)
+
+**Hermes for Personal AI — software installation (2 hrs)**  
+Hands-on session: I'll guide you through installing Hermes Agent on your computer, or using this GAIA multiple-instances installer.
+
 ## Quick start (non-technical)
 
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it.
