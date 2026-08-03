@@ -447,23 +447,32 @@
 
     .choice h3 {
       margin: 0;
-      font-size: 0.95rem;
-      font-weight: 650;
+      font-size: 0.92rem;
+      font-weight: 700;
     }
-
-    .choice p {
-      margin: 0.15rem 0 0;
-      font-size: 0.8rem;
-      color: var(--ink-muted);
+    .choice p { margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--ink-muted); line-height: 1.35; }
+    .choice .tag {
+      font-size: 0.68rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
+      padding: 0.2rem 0.4rem; border-radius: 999px; background: var(--accent); color: var(--btn-on-accent);
+    }
+    .choice .price {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); white-space: nowrap;
+    }
+    .choice .model-link {
+      font-size: 0.72rem; font-weight: 700; color: var(--accent-ink); text-decoration: none;
+    }
+    .choice .model-link:hover { text-decoration: underline; }
+    .model-meta {
+      display: flex; flex-wrap: wrap; gap: 0.45rem 0.75rem; align-items: center; margin-top: 0.25rem;
     }
 
     .choice .tag {
       font-size: 0.7rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--accent-ink);
-      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--btn-on-accent);
+      background: var(--accent);
       border-radius: 999px;
       padding: 0.2rem 0.45rem;
       align-self: center;
@@ -1110,17 +1119,86 @@
               </div>
             </div>
 
-            <div class="field">
-              <label for="modelId">Preferred model</label>
-              <select id="modelId">
-                <option value="openrouter/auto">Auto (provider default)</option>
-                <option value="anthropic/claude-sonnet-4">Claude Sonnet (via OpenRouter)</option>
-                <option value="openai/gpt-4.1">GPT-4.1 (via OpenRouter)</option>
-                <option value="google/gemini-2.5-pro">Gemini 2.5 Pro (via OpenRouter)</option>
-                <option value="deepseek/deepseek-chat">DeepSeek Chat (via OpenRouter)</option>
-              </select>
-              <p class="hint">You can switch models anytime in the dashboard.</p>
+            <div class="field field-block">
+              <span id="modelLabel" style="font-size:0.82rem;font-weight:600">Preferred model</span>
+              <div class="choices" role="radiogroup" aria-labelledby="modelLabel" id="modelChoices">
+                <button type="button" class="choice selected" data-field="modelPick" data-value="deepseek/deepseek-v4-flash-0731" aria-pressed="true">
+                  <span class="choice-radio" aria-hidden="true"></span>
+                  <span>
+                    <h3>DeepSeek V4 Flash</h3>
+                    <p>Fast &amp; cheap default for everyday agent work.</p>
+                    <div class="model-meta">
+                      <span class="price">~$0.09 in / $0.18 out per 1M</span>
+                      <a class="model-link" href="https://openrouter.ai/deepseek/deepseek-v4-flash-0731" target="_blank" rel="noopener" onclick="event.stopPropagation()">OpenRouter card ↗</a>
+                    </div>
+                  </span>
+                  <span class="tag">Default</span>
+                </button>
+                <button type="button" class="choice" data-field="modelPick" data-value="qwen/qwen3.6-35b-a3b" aria-pressed="false">
+                  <span class="choice-radio" aria-hidden="true"></span>
+                  <span>
+                    <h3>Qwen3.6 35B A3B</h3>
+                    <p>Strong open model, good balance of quality and cost.</p>
+                    <div class="model-meta">
+                      <span class="price">~$0.14 in / $1.00 out per 1M</span>
+                      <a class="model-link" href="https://openrouter.ai/qwen/qwen3.6-35b-a3b" target="_blank" rel="noopener" onclick="event.stopPropagation()">OpenRouter card ↗</a>
+                    </div>
+                  </span>
+                </button>
+                <button type="button" class="choice" data-field="modelPick" data-value="z-ai/glm-5.2" aria-pressed="false">
+                  <span class="choice-radio" aria-hidden="true"></span>
+                  <span>
+                    <h3>GLM 5.2</h3>
+                    <p>Z.ai flagship-class option via OpenRouter.</p>
+                    <div class="model-meta">
+                      <span class="price">~$0.70 in / $2.20 out per 1M</span>
+                      <a class="model-link" href="https://openrouter.ai/z-ai/glm-5.2" target="_blank" rel="noopener" onclick="event.stopPropagation()">OpenRouter card ↗</a>
+                    </div>
+                  </span>
+                </button>
+                <button type="button" class="choice" data-field="modelPick" data-value="openai/gpt-5.6-luna" aria-pressed="false">
+                  <span class="choice-radio" aria-hidden="true"></span>
+                  <span>
+                    <h3>GPT-5.6 Luna</h3>
+                    <p>OpenAI budget-tier model on OpenRouter.</p>
+                    <div class="model-meta">
+                      <span class="price">~$0.10 in / $0.60 out per 1M</span>
+                      <a class="model-link" href="https://openrouter.ai/openai/gpt-5.6-luna" target="_blank" rel="noopener" onclick="event.stopPropagation()">OpenRouter card ↗</a>
+                    </div>
+                  </span>
+                </button>
+                <button type="button" class="choice" data-field="modelPick" data-value="x-ai/grok-4.5" aria-pressed="false">
+                  <span class="choice-radio" aria-hidden="true"></span>
+                  <span>
+                    <h3>Grok 4.5</h3>
+                    <p>xAI frontier model — higher quality, higher cost.</p>
+                    <div class="model-meta">
+                      <span class="price">~$2.00 in / $6.00 out per 1M</span>
+                      <a class="model-link" href="https://openrouter.ai/x-ai/grok-4.5" target="_blank" rel="noopener" onclick="event.stopPropagation()">OpenRouter card ↗</a>
+                    </div>
+                  </span>
+                </button>
+                <button type="button" class="choice" data-field="modelPick" data-value="custom" aria-pressed="false">
+                  <span class="choice-radio" aria-hidden="true"></span>
+                  <span>
+                    <h3>Custom model</h3>
+                    <p>Paste any OpenRouter model id (or other provider id).</p>
+                  </span>
+                </button>
+              </div>
+              <p class="hint">Prices are OpenRouter list estimates (USD per 1M tokens). Actual bill can vary by provider route and cache hits.</p>
             </div>
+
+            <div class="field" id="customModelField" hidden>
+              <label for="customModelId">Custom model id <span class="req">*</span></label>
+              <div class="field-control">
+                <input id="customModelId" type="text" placeholder="provider/model-name" autocomplete="off" spellcheck="false" />
+              </div>
+              <p class="hint">Example: <code>deepseek/deepseek-v4-pro</code> · Browse <a href="https://openrouter.ai/models" target="_blank" rel="noopener">openrouter.ai/models</a></p>
+            </div>
+
+            <!-- hidden resolved value for collect/review -->
+            <input type="hidden" id="modelId" value="deepseek/deepseek-v4-flash-0731" />
 
             <p class="hint" style="grid-column:1/-1">Your key stays on this computer in the assistant’s data folder.</p>
           </div>
@@ -1266,6 +1344,7 @@
         useCase: "personal",
         provider: "openrouter",
         channel: "telegram",
+        modelPick: "deepseek/deepseek-v4-flash-0731",
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1302,11 +1381,40 @@
           const buf = $("baseUrlField");
           if (buf) buf.hidden = value !== "other";
         }
+        if (field === "modelPick") {
+          const custom = $("customModelField");
+          if (custom) custom.hidden = value !== "custom";
+          syncModelId();
+          if (value === "custom") {
+            try { $("customModelId").focus(); } catch (_) {}
+          }
+        }
+      }
+
+      function syncModelId() {
+        const hid = $("modelId");
+        if (!hid) return;
+        if (state.modelPick === "custom") {
+          hid.value = fieldVal("customModelId");
+        } else {
+          hid.value = state.modelPick || "deepseek/deepseek-v4-flash-0731";
+        }
+      }
+
+      function resolvedModelId() {
+        syncModelId();
+        return fieldVal("modelId");
       }
 
       document.querySelectorAll(".choice").forEach((btn) => {
         btn.addEventListener("click", () => setChoice(btn.dataset.field, btn.dataset.value));
       });
+      const customModelEl = $("customModelId");
+      if (customModelEl) {
+        customModelEl.addEventListener("input", () => {
+          if (state.modelPick === "custom") syncModelId();
+        });
+      }
 
       function bindToggle(btnId, inputId) {
         $(btnId).addEventListener("click", () => {
@@ -1401,6 +1509,14 @@
           if (state.provider === "other") {
             const url = $("baseUrl").value.trim();
             if (!/^https?:\/\//i.test(url)) return fail("Enter a full API base URL starting with https://", ["baseUrl"]);
+          }
+          syncModelId();
+          const mid = resolvedModelId();
+          if (!mid || mid.length < 3) {
+            return fail("Choose a model or enter a custom model id.", state.modelPick === "custom" ? ["customModelId"] : []);
+          }
+          if (state.modelPick === "custom" && !mid.includes("/") && state.provider === "openrouter") {
+            return fail("OpenRouter model ids look like provider/model (example: deepseek/deepseek-v4-flash-0731).", ["customModelId"]);
           }
         }
         if (s === 3) {
@@ -1582,7 +1698,7 @@
           provider: state.provider,
           baseUrl: g("baseUrl"),
           apiKey: g("apiKey"),
-          modelId: gRaw("modelId"),
+          modelId: resolvedModelId(),
           channel: state.channel,
           botToken: g("botToken"),
           allowlist: g("allowlist"),
@@ -1611,7 +1727,13 @@
           ["Use", useMap[c.useCase] || c.useCase],
           ["Provider", provMap[c.provider] + (c.provider === "other" ? ` · ${c.baseUrl}` : "")],
           ["API key", `<span class="masked">${maskSecret(c.apiKey)}</span>`],
-          ["Model", c.modelId],
+          ["Model", (() => {
+            const id = c.modelId || "—";
+            if (id.includes("/") && c.provider === "openrouter") {
+              return `${id} · <a href="https://openrouter.ai/${id}" target="_blank" rel="noopener">card</a>`;
+            }
+            return id;
+          })()],
           ["Channel", chMap[c.channel]],
           ["Bot token", `<span class="masked">${maskSecret(c.botToken)}</span>`],
           ["Allowlist", c.allowlist || "Not set"],
