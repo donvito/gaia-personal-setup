@@ -27,7 +27,8 @@
       --font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
       --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
       --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      --step-max: 640px;
+      --step-max: 720px;
+      --label-w: 140px;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -63,9 +64,12 @@
     }
 
     .shell {
+      height: 100%;
       min-height: 100%;
+      max-height: 100vh;
       display: grid;
       grid-template-rows: auto 1fr auto;
+      overflow: hidden;
     }
 
     header.app-header {
@@ -73,13 +77,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1rem 1.25rem;
+      padding: 0.65rem 1rem;
       border-bottom: 1px solid var(--line);
-      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
       backdrop-filter: blur(8px);
-      position: sticky;
-      top: 0;
       z-index: 10;
+      flex-shrink: 0;
     }
 
     .brand {
@@ -133,16 +136,21 @@
     }
 
     main {
-      width: min(100% - 2rem, var(--step-max));
+      width: min(100% - 1.5rem, var(--step-max));
       margin: 0 auto;
-      padding: 1.75rem 0 3rem;
+      padding: 0.75rem 0 0;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
     }
 
     /* Progress */
     .progress {
       display: grid;
-      gap: 0.55rem;
-      margin-bottom: 1.75rem;
+      gap: 0.35rem;
+      margin-bottom: 0.65rem;
+      flex-shrink: 0;
     }
 
     .progress-top {
@@ -167,7 +175,7 @@
     }
 
     .progress-track {
-      height: 4px;
+      height: 3px;
       background: var(--line);
       border-radius: 999px;
       overflow: hidden;
@@ -205,16 +213,23 @@
     .card {
       background: var(--bg-elevated);
       border: 1px solid var(--line);
-      border-radius: calc(var(--radius) + 2px);
+      border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 1.5rem 1.35rem 1.35rem;
+      padding: 1rem 1.1rem 0.75rem;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .card > .step.active {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      padding-right: 2px;
     }
 
-    @media (min-width: 560px) {
-      .card { padding: 1.85rem 1.75rem 1.5rem; }
-    }
-
-    .step { display: none; }
+        .step { display: none; }
     .step.active { display: block; animation: rise 280ms ease; }
 
     @keyframes rise {
@@ -228,23 +243,56 @@
 
     h1 {
       font-family: var(--font);
-      font-size: clamp(1.55rem, 3.5vw, 1.9rem);
+      font-size: clamp(1.2rem, 2.5vw, 1.4rem);
       font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.2;
-      margin: 0 0 0.55rem;
+      margin: 0 0 0.25rem;
     }
 
     .lede {
-      margin: 0 0 1.35rem;
+      margin: 0 0 0.75rem;
       color: var(--ink-muted);
-      font-size: 0.98rem;
-      max-width: 42ch;
+      font-size: 0.88rem;
+      max-width: 48ch;
     }
 
-    .stack { display: grid; gap: 1rem; }
+    .stack { display: grid; gap: 0.55rem; }
 
-    .field { display: grid; gap: 0.4rem; }
+    .field {
+      display: grid;
+      grid-template-columns: var(--label-w) minmax(0, 1fr);
+      gap: 0.35rem 0.85rem;
+      align-items: center;
+    }
+    .field.field-block,
+    .field.field-stack {
+      grid-template-columns: 1fr;
+      align-items: stretch;
+      gap: 0.35rem;
+    }
+    .field > label,
+    .field > .field-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .field > span:first-child:not(.field-control) {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .field > .field-control { min-width: 0; }
+    .field .hint {
+      grid-column: 2;
+      font-size: 0.72rem;
+      color: var(--ink-faint);
+      margin: 0;
+      line-height: 1.3;
+    }
+    .field.field-block .hint,
+    .field.field-stack .hint { grid-column: 1; }
 
     label {
       font-size: 0.82rem;
@@ -253,9 +301,17 @@
     }
 
     .hint {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: var(--ink-faint);
       margin: 0;
+    }
+
+    @media (max-width: 560px) {
+      .field {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+      }
+      .field .hint { grid-column: 1; }
     }
 
     .req { color: var(--danger); font-weight: 700; }
@@ -270,9 +326,10 @@
       background: var(--bg);
       color: var(--ink);
       border-radius: var(--radius-sm);
-      padding: 0.72rem 0.8rem;
+      padding: 0.55rem 0.7rem;
       font: inherit;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+      min-height: 40px;
       outline: none;
       transition: border-color 140ms ease, box-shadow 140ms ease;
     }
@@ -316,21 +373,37 @@
 
     .choices {
       display: grid;
-      gap: 0.55rem;
+      gap: 0.4rem;
+    }
+    .choices.choices-inline {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+    @media (max-width: 560px) {
+      .choices.choices-inline { grid-template-columns: 1fr; }
     }
 
     .choice {
       display: grid;
       grid-template-columns: auto 1fr auto;
-      gap: 0.75rem;
-      align-items: start;
+      gap: 0.5rem;
+      align-items: center;
       text-align: left;
       border: 1px solid var(--line-strong);
       background: var(--bg);
-      padding: 0.85rem 0.9rem;
-      min-height: 44px;
+      padding: 0.55rem 0.65rem;
+      min-height: 40px;
       transition: border-color 140ms ease, background 140ms ease;
     }
+    .choices-inline .choice {
+      grid-template-columns: auto 1fr;
+      gap: 0.4rem;
+      padding: 0.5rem 0.55rem;
+    }
+    .choices-inline .choice h3 { font-size: 0.82rem; }
+    .choices-inline .choice p { display: none; }
+    .choices-inline .choice .tag { display: none; }
+    .choices-inline .choice-radio { margin-top: 0; }
 
     .choice:hover { border-color: var(--ink-faint); }
     .choice.selected {
@@ -441,17 +514,18 @@
     .divider {
       height: 1px;
       background: var(--line);
-      margin: 0.35rem 0;
+      margin: 0.15rem 0;
     }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
+      gap: 0.5rem;
       justify-content: space-between;
-      margin-top: 1.5rem;
-      padding-top: 1.1rem;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
       border-top: 1px solid var(--line);
+      flex-shrink: 0;
     }
 
     .actions-right {
@@ -462,10 +536,10 @@
 
     .btn {
       border: none;
-      min-height: 44px;
-      padding: 0 1.05rem;
+      min-height: 40px;
+      padding: 0 0.95rem;
       font-weight: 650;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     .btn-primary {
@@ -599,11 +673,12 @@
     }
 
     footer.app-footer {
-      padding: 1rem 1.25rem 1.35rem;
+      padding: 0.4rem 1rem;
       border-top: 1px solid var(--line);
       color: var(--ink-faint);
-      font-size: 0.75rem;
+      font-size: 0.68rem;
       text-align: center;
+      flex-shrink: 0;
     }
 
     footer.app-footer a { color: var(--ink-muted); }
@@ -672,11 +747,23 @@
     /* Folder access block — keep scannable */
     .folder-block {
       display: grid;
-      gap: 0.75rem;
-      padding: 1rem 1rem 0.95rem;
+      gap: 0.5rem;
+      padding: 0.75rem 0.8rem;
       border: 1px solid var(--line);
-      border-radius: var(--radius);
+      border-radius: var(--radius-sm);
       background: color-mix(in srgb, var(--bg) 70%, var(--bg-elevated));
+    }
+    .folder-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 0.85rem;
+    }
+    .folder-block .folder-browse {
+      min-height: 40px;
+      font-size: 0.9rem;
+      flex: 1 1 auto;
+      width: auto;
     }
     .folder-head { display: grid; gap: 0.2rem; }
     .folder-title {
@@ -699,7 +786,7 @@
     }
     .folder-sub {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       color: var(--ink-muted);
       line-height: 1.35;
       max-width: 40ch;
@@ -860,8 +947,7 @@
         <section class="step active" data-step="0" aria-labelledby="t0">
           <h1 id="t0">Set up your private assistant</h1>
           <p class="lede">
-            About five minutes. You’ll connect your own AI key and messaging app.
-            Runs on <strong>this computer</strong> via Docker. Your data stays in your GAIA folder.
+            About five minutes on <strong>this computer</strong> (Docker). Your data stays local.
           </p>
           <ul class="checklist">
             <li><span class="mark">1</span><span>Name your assistant and pick folders (Browse…)</span></li>
@@ -877,47 +963,43 @@
 
                 <section class="step" data-step="1" aria-labelledby="t1">
           <h1 id="t1">Name your assistant</h1>
-          <p class="lede">What should it be called, and which folders may it use?</p>
+          <p class="lede">Name it, then choose folders it may use.</p>
           <div class="stack">
             <div class="field">
               <label for="assistantName">Assistant name <span class="req">*</span></label>
-              <input id="assistantName" type="text" maxlength="40" placeholder="e.g. Nora, Office Gaia, Family Helper" autocomplete="off" />
-              <p class="hint">2–40 characters. Letters, numbers, spaces.</p>
+              <div class="field-control">
+                <input id="assistantName" type="text" maxlength="40" placeholder="e.g. Nora, Family Helper" autocomplete="off" />
+              </div>
             </div>
             <div class="field">
               <label for="ownerName">Your name <span class="req">*</span></label>
-              <input id="ownerName" type="text" maxlength="60" placeholder="How should it address you?" autocomplete="name" />
+              <div class="field-control">
+                <input id="ownerName" type="text" maxlength="60" placeholder="How should it address you?" autocomplete="name" />
+              </div>
             </div>
             <div class="field">
-              <label for="ownerEmail">Contact email <span class="req">*</span></label>
-              <input id="ownerEmail" type="email" placeholder="you@company.com" autocomplete="email" />
-              <p class="hint">Used for recovery notices — not sold or shared.</p>
+              <label for="ownerEmail">Email <span class="req">*</span></label>
+              <div class="field-control">
+                <input id="ownerEmail" type="email" placeholder="you@company.com" autocomplete="email" />
+              </div>
             </div>
             <div class="field">
-              <span id="useLabel" style="font-size:0.82rem;font-weight:600">Primary use</span>
-              <div class="choices" role="radiogroup" aria-labelledby="useLabel">
-                <button type="button" class="choice selected" data-field="useCase" data-value="personal" aria-pressed="true">
-                  <span class="choice-radio" aria-hidden="true"></span>
-                  <span>
-                    <h3>Personal / family</h3>
-                    <p>Home life, reminders, research, light automation.</p>
-                  </span>
-                </button>
-                <button type="button" class="choice" data-field="useCase" data-value="work" aria-pressed="false">
-                  <span class="choice-radio" aria-hidden="true"></span>
-                  <span>
-                    <h3>Work / small team</h3>
-                    <p>Ops, drafting, internal Q&amp;A — keep work tokens separate.</p>
-                  </span>
-                </button>
-                <button type="button" class="choice" data-field="useCase" data-value="sme" aria-pressed="false">
-                  <span class="choice-radio" aria-hidden="true"></span>
-                  <span>
-                    <h3>Business workflows</h3>
-                    <p>Customer ops, multi-channel bots, deeper integrations.</p>
-                  </span>
-                  <span class="tag">SME</span>
-                </button>
+              <span class="field-label" id="useLabel">Primary use</span>
+              <div class="field-control">
+                <div class="choices choices-inline" role="radiogroup" aria-labelledby="useLabel">
+                  <button type="button" class="choice selected" data-field="useCase" data-value="personal" aria-pressed="true">
+                    <span class="choice-radio" aria-hidden="true"></span>
+                    <span><h3>Personal</h3><p>Home</p></span>
+                  </button>
+                  <button type="button" class="choice" data-field="useCase" data-value="work" aria-pressed="false">
+                    <span class="choice-radio" aria-hidden="true"></span>
+                    <span><h3>Work</h3><p>Team</p></span>
+                  </button>
+                  <button type="button" class="choice" data-field="useCase" data-value="sme" aria-pressed="false">
+                    <span class="choice-radio" aria-hidden="true"></span>
+                    <span><h3>Business</h3><p>SME</p></span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -926,22 +1008,20 @@
             <div class="folder-block">
               <div class="folder-head">
                 <div class="folder-title">Folder access <span class="folder-optional">optional</span></div>
-                <p class="folder-sub">Let this assistant read files from specific folders on your computer.</p>
+                <p class="folder-sub">Folders this assistant can read on your computer.</p>
               </div>
 
-              <button type="button" class="btn btn-primary folder-browse" id="btnBrowseFolder">
-                Browse for a folder…
-              </button>
-
-              <div class="folder-row-secondary">
+              <div class="folder-actions-row">
+                <button type="button" class="btn btn-primary folder-browse" id="btnBrowseFolder">Browse for a folder</button>
                 <label class="folder-check">
                   <input id="folderReadOnly" type="checkbox" checked />
-                  <span>Read-only access</span>
+                  <span>Read-only</span>
                 </label>
-                <button type="button" class="linkish" id="btnShowPath">Or paste a path</button>
               </div>
 
-              <div class="field folder-path-wrap" id="folderPathWrap" hidden>
+              <button type="button" class="linkish" id="btnShowPath">Or paste a path</button>
+
+              <div class="field field-block folder-path-wrap" id="folderPathWrap" hidden>
                 <div class="input-row" style="grid-template-columns: 1fr auto; gap: 0.45rem;">
                   <input id="folderPath" type="text" placeholder="e.g. ~/Documents/Projects" autocomplete="off" />
                   <button type="button" class="ghost-btn" id="btnAddFolder">Add</button>
@@ -951,10 +1031,8 @@
               <div class="folder-selected">
                 <div class="folder-selected-label">Selected</div>
                 <div id="folderList" class="folder-chips"></div>
-                <p class="folder-empty" id="folderEmpty">None — chat only. You can add folders later.</p>
+                <p class="folder-empty" id="folderEmpty">None yet — chat only is fine.</p>
               </div>
-
-              <p class="folder-tip">Tip: pick a project or Documents subfolder, not your whole home folder.</p>
             </div>
           </div>
         </section>
