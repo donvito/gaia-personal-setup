@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build host binary
+        run: go build -o bin/gaia-setup-personal ./cmd/gaia-setup-personal
+
+      - name: Version + doctor (no Docker required for version)
+        run: |
+          ./bin/gaia-setup-personal version
+          ./bin/gaia-setup-personal doctor || true
+
+      - name: Full release build script
+        env:
+          VERSION: 0.0.0-ci
+        run: |
+          chmod +x scripts/build.sh
+          ./scripts/build.sh
+          test -f dist/SHA256SUMS.txt
+          ls -lah dist/*.{zip,tar.gz} | head -20

@@ -1,0 +1,149 @@
+name: Release
+
+# Builds multi-platform GAIA Personal Setup bundles and publishes a GitHub Release.
+# Distribute from GitHub Releases and/or link the same assets on donvitocodes.com.
+#
+# Create a release:
+#   git tag v0.2.1
+#   git push origin v0.2.1
+#
+# Or: Actions → Release → Run workflow (enter tag like v0.2.1)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.2.1). Leave empty to use github.ref_name on tag pushes."
+        required: false
+        default: ""
+      prerelease:
+        description: "Mark as pre-release"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build & publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && -n "${{ inputs.tag }}" ]]; then
+            TAG="${{ inputs.tag }}"
+          elif [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v0.0.0-dev.${{ github.run_number }}"
+          fi
+          if [[ ! "$TAG" =~ ^v ]]; then
+            TAG="v${TAG}"
+          fi
+          VERSION_NUM="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION_NUM" >> "$GITHUB_OUTPUT"
+          echo "Resolved tag=$TAG version=$VERSION_NUM"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build release bundles
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/build.sh
+          ./scripts/build.sh
+          ls -lah dist
+
+      - name: Smoke test (linux binary)
+        run: |
+          set -euo pipefail
+          ./dist/gaia-setup-personal-linux-amd64 version
+          ./dist/gaia-setup-personal-linux-amd64 doctor || true
+
+      - name: Upload build artifacts (Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaia-personal-setup-${{ steps.ver.outputs.version }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create / update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: GAIA Personal Setup ${{ steps.ver.outputs.tag }}
+          prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            ## GAIA Personal AI Assistant Setup ${{ steps.ver.outputs.tag }}
+
+            **Brand:** [donvitocodes.com](https://donvitocodes.com)
+
+            Private AI Assistant installer for your computer (Docker + Hermes Agent).
+
+            ### Download (pick your system)
+
+            | Platform | File |
+            |----------|------|
+            | macOS Apple Silicon (M1/M2/M3/M4) | `gaia-personal-setup-darwin-arm64-v${{ steps.ver.outputs.version }}.zip` |
+            | macOS Intel | `gaia-personal-setup-darwin-amd64-v${{ steps.ver.outputs.version }}.zip` |
+            | Windows 64-bit | `gaia-personal-setup-windows-amd64-v${{ steps.ver.outputs.version }}.zip` |
+            | Linux amd64 | `gaia-personal-setup-linux-amd64-v${{ steps.ver.outputs.version }}.tar.gz` |
+            | Linux arm64 | `gaia-personal-setup-linux-arm64-v${{ steps.ver.outputs.version }}.tar.gz` |
+
+            Checksums: `SHA256SUMS.txt`
+
+            ### Install (non-technical)
+
+            1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+            2. Unzip the download
+            3. **Mac:** double-click `Start GAIA Personal Setup.command`  
+               **Windows:** double-click `Start GAIA Personal Setup.bat`  
+               **Linux:** run `./start-gaia-personal-setup.sh`
+            4. Keep the small window open — browser opens the setup page
+            5. Open `docs/user-guide.html` if you need help
+
+            ### Website distribution
+
+            You can deep-link these same GitHub Release assets from donvitocodes.com, or mirror the zip files + `SHA256SUMS.txt` on your CDN.
+
+            ### Notes
+
+            - Powered by open-source Hermes Agent (Nous Research). Not an official Nous product.
+            - Does not bundle Docker or Hermes source — pulls the Hermes Docker image on first launch.
+          files: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

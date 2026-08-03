@@ -166,6 +166,18 @@ Replace the `gaia-setup-personal` binary / release bundle; data home stays `~/GA
 - Default home: `~/GAIA-Personal` (override `GAIA_HOME` or `GAIA_PERSONAL_HOME`)
 - Windows: `%USERPROFILE%\GAIA-Personal`
 
+## Releases (GitHub + website)
+
+See **[docs/RELEASING.md](docs/RELEASING.md)**.
+
+```bash
+git tag v0.2.1
+git push origin v0.2.1
+```
+
+GitHub Actions builds Mac / Windows / Linux zip bundles and publishes a Release.
+Link those assets from [donvitocodes.com](https://donvitocodes.com).
+
 ## Relationship to other repos
 
 | Repo | Role |

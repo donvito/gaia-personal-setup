@@ -1,17 +1,27 @@
 #!/usr/bin/env bash
+# Build binaries + user bundles + zip/tar archives for GitHub & website distribution.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 mkdir -p bin dist
 
 VERSION="${VERSION:-0.2.0}"
-go mod tidy
-go build -ldflags "-s -w -X main.version=${VERSION}" -o bin/gaia-setup-personal ./cmd/gaia-setup-personal
+# Strip leading v if present for display, keep both.
+VERSION_NUM="${VERSION#v}"
+PRODUCT="gaia-personal-setup"
+BRAND_URL="https://donvitocodes.com"
 
-GOOS=darwin GOARCH=arm64 go build -ldflags "-s -w -X main.version=${VERSION}" -o dist/gaia-setup-personal-darwin-arm64 ./cmd/gaia-setup-personal
-GOOS=darwin GOARCH=amd64 go build -ldflags "-s -w -X main.version=${VERSION}" -o dist/gaia-setup-personal-darwin-amd64 ./cmd/gaia-setup-personal
-GOOS=linux GOARCH=amd64 go build -ldflags "-s -w -X main.version=${VERSION}" -o dist/gaia-setup-personal-linux-amd64 ./cmd/gaia-setup-personal
-GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -X main.version=${VERSION}" -o dist/gaia-setup-personal-windows-amd64.exe ./cmd/gaia-setup-personal
+LDFLAGS="-s -w -X main.version=${VERSION_NUM}"
+
+echo "==> Building GAIA Personal Setup v${VERSION_NUM}"
+go mod tidy
+go build -ldflags "$LDFLAGS" -o bin/gaia-setup-personal ./cmd/gaia-setup-personal
+
+GOOS=darwin GOARCH=arm64 go build -ldflags "$LDFLAGS" -o dist/gaia-setup-personal-darwin-arm64 ./cmd/gaia-setup-personal
+GOOS=darwin GOARCH=amd64 go build -ldflags "$LDFLAGS" -o dist/gaia-setup-personal-darwin-amd64 ./cmd/gaia-setup-personal
+GOOS=linux  GOARCH=amd64 go build -ldflags "$LDFLAGS" -o dist/gaia-setup-personal-linux-amd64 ./cmd/gaia-setup-personal
+GOOS=linux  GOARCH=arm64 go build -ldflags "$LDFLAGS" -o dist/gaia-setup-personal-linux-arm64 ./cmd/gaia-setup-personal
+GOOS=windows GOARCH=amd64 go build -ldflags "$LDFLAGS" -o dist/gaia-setup-personal-windows-amd64.exe ./cmd/gaia-setup-personal
 
 copy_common() {
   local d="$1"
@@ -23,48 +33,106 @@ copy_common() {
   if [[ -f docs/user-guide.html ]]; then
     cp docs/user-guide.html "$d/docs/"
   fi
+  # Small pointer file for website / support
+  cat > "$d/WHERE-TO-START.txt" <<EOF
+GAIA Personal AI Assistant Setup v${VERSION_NUM}
+Brand: ${BRAND_URL}
+
+Mac:     double-click "Start GAIA Personal Setup.command"
+Windows: double-click "Start GAIA Personal Setup.bat"
+Linux:   run ./start-gaia-personal-setup.sh
+
+User guide: docs/user-guide.html
+Need Docker Desktop running: https://www.docker.com/products/docker-desktop/
+EOF
 }
 
-bundle_mac() {
-  local name="$1" bin="$2"
-  local d="dist/${name}-bundle"
+bundle_unix() {
+  local name="$1" bin="$2" starter="$3"
+  local d="dist/${name}"
   rm -rf "$d"
   mkdir -p "$d"
   copy_common "$d"
   cp "$bin" "$d/gaia-setup-personal"
   chmod +x "$d/gaia-setup-personal"
-  cp "packaging/macos/Start GAIA Personal Setup.command" "$d/"
-  chmod +x "$d/Start GAIA Personal Setup.command"
+  if [[ -n "$starter" && -f "$starter" ]]; then
+    cp "$starter" "$d/"
+    chmod +x "$d/$(basename "$starter")"
+  fi
 }
 
-bundle_mac gaia-setup-personal-darwin-arm64 dist/gaia-setup-personal-darwin-arm64
-bundle_mac gaia-setup-personal-darwin-amd64 dist/gaia-setup-personal-darwin-amd64
+# macOS
+bundle_unix "gaia-personal-setup-darwin-arm64" \
+  dist/gaia-setup-personal-darwin-arm64 \
+  "packaging/macos/Start GAIA Personal Setup.command"
+bundle_unix "gaia-personal-setup-darwin-amd64" \
+  dist/gaia-setup-personal-darwin-amd64 \
+  "packaging/macos/Start GAIA Personal Setup.command"
 
-# linux
-d=dist/gaia-setup-personal-linux-amd64-bundle
-rm -rf "$d" && mkdir -p "$d"
-copy_common "$d"
-cp dist/gaia-setup-personal-linux-amd64 "$d/gaia-setup-personal"
-chmod +x "$d/gaia-setup-personal"
-cat > "$d/start-gaia-personal-setup.sh" <<'EOF'
+# Linux
+for arch in amd64 arm64; do
+  d="dist/gaia-personal-setup-linux-${arch}"
+  rm -rf "$d" && mkdir -p "$d"
+  copy_common "$d"
+  cp "dist/gaia-setup-personal-linux-${arch}" "$d/gaia-setup-personal"
+  chmod +x "$d/gaia-setup-personal"
+  cat > "$d/start-gaia-personal-setup.sh" <<'EOF'
 #!/usr/bin/env bash
 cd "$(dirname "$0")"
 exec ./gaia-setup-personal wizard
 EOF
-chmod +x "$d/start-gaia-personal-setup.sh"
+  chmod +x "$d/start-gaia-personal-setup.sh"
+done
 
-# windows
-d=dist/gaia-setup-personal-windows-amd64-bundle
+# Windows
+d="dist/gaia-personal-setup-windows-amd64"
 rm -rf "$d" && mkdir -p "$d"
 copy_common "$d"
 cp dist/gaia-setup-personal-windows-amd64.exe "$d/gaia-setup-personal.exe"
 cp "packaging/windows/Start GAIA Personal Setup.bat" "$d/"
 
-chmod +x "Start GAIA Personal Setup.command" "packaging/macos/Start GAIA Personal Setup.command" 2>/dev/null || true
+# Archives for GitHub Releases + website downloads
+rm -f dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt 2>/dev/null || true
+(
+  cd dist
+  for dir in gaia-personal-setup-darwin-arm64 \
+             gaia-personal-setup-darwin-amd64 \
+             gaia-personal-setup-linux-amd64 \
+             gaia-personal-setup-linux-arm64 \
+             gaia-personal-setup-windows-amd64; do
+    if [[ ! -d "$dir" ]]; then
+      continue
+    fi
+    if [[ "$dir" == *windows* ]]; then
+      zip -qry "${dir}-v${VERSION_NUM}.zip" "$dir"
+    else
+      tar -czf "${dir}-v${VERSION_NUM}.tar.gz" "$dir"
+      # Also zip for users who prefer zip on Mac
+      zip -qry "${dir}-v${VERSION_NUM}.zip" "$dir"
+    fi
+  done
 
-echo "OK v${VERSION}"
-ls -la bin dist | head -50
+  # Checksums for website verification
+  {
+    echo "# GAIA Personal Setup v${VERSION_NUM}"
+    echo "# Brand: ${BRAND_URL}"
+    if command -v shasum >/dev/null 2>&1; then
+      shasum -a 256 *.zip *.tar.gz 2>/dev/null || true
+    else
+      sha256sum *.zip *.tar.gz 2>/dev/null || true
+    fi
+  } > SHA256SUMS.txt
+)
+
+chmod +x "Start GAIA Personal Setup.command" \
+  "packaging/macos/Start GAIA Personal Setup.command" 2>/dev/null || true
+
+echo
+echo "OK v${VERSION_NUM}"
+echo "Archives:"
+ls -lh dist/*.{zip,tar.gz,txt} 2>/dev/null || ls -lh dist | head -40
 echo
 echo "User double-clicks:"
 echo "  macOS:   Start GAIA Personal Setup.command"
 echo "  Windows: Start GAIA Personal Setup.bat  (or gaia-setup-personal.exe)"
+echo "Website:  ${BRAND_URL}"
