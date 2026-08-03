@@ -7,20 +7,17 @@
   <style>
     :root {
       --bg: #f7f4ee;
-      --paper: #fffaf2;
       --ink: #1e1b17;
       --muted: #6d655d;
       --line: #ded4c7;
       --accent: #f68d31;
       --accent-dark: #b85b10;
       --good: #117a4d;
-      --warn: #9a5a00;
-      --danger: #b42318;
       --code-bg: #201c18;
       --code-ink: #fff4e6;
       --shadow: 0 24px 70px rgba(34, 25, 14, 0.12);
       --radius: 18px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
@@ -66,12 +63,12 @@
     }
     h1 {
       margin: 0;
-      font-size: clamp(32px, 5vw, 54px);
+      font-size: clamp(32px, 5vw, 52px);
       line-height: 1.02;
       letter-spacing: -.04em;
       text-wrap: balance;
     }
-    .lede { margin: 16px 0 0; color: var(--muted); font-size: 18px; max-width: 38rem; }
+    .lede { margin: 16px 0 0; color: var(--muted); font-size: 18px; max-width: 40rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
@@ -118,13 +115,29 @@
       border: 1px solid var(--line); border-radius: 14px;
       background: rgba(255,255,255,.55);
     }
-    .tip, .warn, .danger {
+    .tip, .warn, .danger, .start-call {
       margin-top: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
     }
     .tip { background: rgba(17,122,77,.08); border-color: rgba(17,122,77,.22); }
     .warn { background: rgba(246,141,49,.12); border-color: rgba(154,90,0,.25); }
     .danger { background: rgba(180,35,24,.08); border-color: rgba(180,35,24,.22); }
-    .tip strong, .warn strong, .danger strong { display: block; margin-bottom: 4px; }
+    .start-call {
+      background: linear-gradient(135deg, rgba(246,141,49,.18), rgba(255,255,255,.7));
+      border-color: rgba(246,141,49,.45);
+    }
+    .tip strong, .warn strong, .danger strong, .start-call strong { display: block; margin-bottom: 4px; }
+
+    .file-name {
+      display: inline-block;
+      margin: 4px 0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #211b15;
+      color: #fff4e6;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+    }
 
     .steps { counter-reset: step; display: grid; gap: 12px; margin-top: 14px; }
     .step {
@@ -144,21 +157,16 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
     th, td { text-align: left; vertical-align: top; padding: 11px 8px; border-bottom: 1px solid var(--line); }
     th { color: var(--muted); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+    tr.yes td:first-child { font-weight: 750; color: var(--good); }
+    tr.no td:first-child { color: var(--muted); }
 
     pre {
       margin: 10px 0 0; padding: 14px 16px; overflow: auto;
       border-radius: 14px; background: var(--code-bg); color: var(--code-ink);
       font-size: 13px; line-height: 1.5;
     }
-    .copy-row {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px;
-    }
-    .mini {
-      font-size: 13px; color: var(--muted);
-    }
-    .footer {
-      margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px;
-    }
+    .mini { font-size: 13px; color: var(--muted); }
+    .footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px; }
 
     @media (max-width: 900px) {
       .hero, .layout { grid-template-columns: 1fr; }
@@ -180,18 +188,14 @@
         <div class="badge">GAIA Personal AI Assistant · donvitocodes.com</div>
         <h1>Set up your private AI Assistant on this computer.</h1>
         <p class="lede">
-          This guide uses everyday language. Follow the steps in order.
-          You do not need to be a developer. Product branding: <a href="https://donvitocodes.com">donvitocodes.com</a>.
-        </p>
-        <p class="lede" style="margin-top:12px;font-size:15px">
-          Brand: <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>
-          · Recommended AI keys: <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a>
+          Everyday language. No developer skills needed.
+          Product by <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>.
         </p>
         <div class="actions">
           <a class="btn primary" href="#start">Start here</a>
-          <a class="btn" href="#folders">About folders</a>
-          <a class="btn" href="#update">How to update</a>
-          <a class="btn" href="#help">If something goes wrong</a>
+          <a class="btn" href="#zip">After you unzip</a>
+          <a class="btn" href="#folders">Folders</a>
+          <a class="btn" href="#help">Help</a>
         </div>
       </div>
 
@@ -200,8 +204,8 @@
         <ul class="list">
           <li><span class="num">1</span><span>This computer (Mac or Windows)</span></li>
           <li><span class="num">2</span><span><a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> installed and running</span></li>
-          <li><span class="num">3</span><span>Your AI provider key from <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> (recommended)</span></li>
-          <li><span class="num">4</span><span>Optional: a Telegram or Discord bot token for chat</span></li>
+          <li><span class="num">3</span><span>An <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> key (<a href="https://openrouter.ai/keys" target="_blank" rel="noopener">get a key</a>)</span></li>
+          <li><span class="num">4</span><span>Optional: Telegram or Discord bot token</span></li>
         </ul>
       </aside>
     </header>
@@ -211,116 +215,152 @@
         <strong>On this page</strong>
         <a href="#what">What is GAIA?</a>
         <a href="#start">Start here</a>
-        <a href="#wizard">Using the setup screens</a>
+        <a href="#zip">What’s in the zip</a>
+        <a href="#wizard">Setup screens</a>
         <a href="#folders">Folder access</a>
         <a href="#daily">Day-to-day use</a>
         <a href="#update">Update safely</a>
-        <a href="#docker">Docker not installed?</a>
+        <a href="#docker">Docker missing?</a>
         <a href="#help">Help &amp; fixes</a>
-        <a href="#privacy">Your data &amp; privacy</a>
+        <a href="#privacy">Your data</a>
       </nav>
 
       <main>
         <section id="what">
           <h2>What is GAIA?</h2>
           <p>
-            GAIA Personal Setup helps you run a private AI Assistant on
+            <strong>GAIA Personal AI Assistant</strong> helps you run a private AI Assistant on
             <strong>your own computer</strong>.
           </p>
           <p>
-            Think of it like installing a helpful app that can chat with you,
-            and optionally look at folders you choose.
+            It can chat with you and, if you allow it, look at folders you choose.
           </p>
           <div class="plain-box">
             <strong>In plain words</strong>
             <p class="muted" style="margin:8px 0 0">
-              GAIA is the installer and control app.<br />
-              The AI Assistant itself runs in a secure “box” on your computer called a container
-              (Docker does that part).<br />
+              GAIA is the setup app you download and start.<br />
+              Your AI Assistant runs in a secure box on this computer (Docker handles that).<br />
               Your chats and settings stay on this computer by default.
             </p>
           </div>
           <div class="tip">
             <strong>Good to know</strong>
-            You can create more than one AI Assistant, for example Work and Home.
-            Each one has its own settings and memory.
+            You can create more than one AI Assistant (for example Work and Home).
+            Each has its own settings and memory.
           </div>
         </section>
 
         <section id="start">
           <h2>Start here</h2>
-          <p>Do these steps once. You should not need the Terminal.</p>
+          <p>Do these steps once. You should not need Terminal commands.</p>
 
           <div class="steps">
             <div class="step">
               <div>
                 <strong>Install Docker Desktop</strong>
                 <p>
-                  Download it from
+                  Download from
                   <a href="https://www.docker.com/products/docker-desktop/">docker.com</a>,
-                  install it, then open it and wait until it says it is running.
+                  install it, open it, and wait until it says it is running.
                 </p>
               </div>
             </div>
             <div class="step">
               <div>
-                <strong>Open the GAIA folder</strong>
+                <strong>Download and unzip GAIA</strong>
                 <p>
-                  Unzip the GAIA Personal AI Assistant setup pack from
-                  <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>.
+                  Get the setup pack from
+                  <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>
+                  or GitHub Releases. Unzip it. Open the folder that appears.
                 </p>
               </div>
             </div>
             <div class="step">
               <div>
-                <strong>Double-click Start</strong>
-                <p>
-                  <strong>Mac:</strong> double-click
-                  <code>Start GAIA Personal Setup.command</code><br />
-                  <strong>Windows:</strong> double-click
-                  <code>Start GAIA Personal Setup.bat</code>
-                  (or <code>gaia-setup-personal.exe</code>)
-                </p>
-                <p class="mini">
-                  Your browser should open the setup page automatically.
-                  Keep the small setup window open while you work.
-                </p>
-                <div class="warn" style="margin-top:10px">
-                  <strong>Mac tip</strong>
-                  If Mac says the file cannot be opened, right-click it → <strong>Open</strong> → Open.
+                <strong>Read the start note (optional but helpful)</strong>
+                <p>Open <span class="file-name">00-START-HERE.txt</span> — it sorts near the top of the folder.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div>
+                <strong>Double-click the Start file</strong>
+                <div class="start-call">
+                  <strong>This is the one to open</strong>
+                  <p style="margin:8px 0 0">
+                    <strong>Mac:</strong><br />
+                    <span class="file-name">Start GAIA Personal Setup.command</span>
+                  </p>
+                  <p style="margin:10px 0 0">
+                    <strong>Windows:</strong><br />
+                    <span class="file-name">Start GAIA Personal Setup.bat</span>
+                  </p>
                 </div>
+                <div class="warn">
+                  <strong>Mac tip</strong>
+                  If Mac says it cannot be opened, right-click the Start file → <strong>Open</strong> → Open.
+                </div>
+                <div class="danger">
+                  <strong>Do not double-click these first</strong>
+                  <code>gaia-setup-personal</code> or <code>gaia-setup-personal.exe</code> —
+                  that is the engine file, not the starter. Use the <strong>Start …</strong> file above.
+                </div>
+                <p class="mini" style="margin-top:10px">
+                  Keep the small window open while you use setup. Your browser should open automatically.
+                </p>
               </div>
             </div>
             <div class="step">
               <div>
-                <strong>Fill in the screens and press Launch AI Assistant</strong>
+                <strong>Finish the setup screens and Launch</strong>
                 <p>
                   Name your AI Assistant, choose folders (optional), add your
                   <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> key,
-                  set a dashboard password, then launch.
+                  set a dashboard password (10+ characters), then launch.
                 </p>
               </div>
             </div>
           </div>
+        </section>
 
-          <div class="plain-box">
-            <strong>Optional (advanced)</strong>
-            <p class="mini" style="margin:8px 0 0">If you prefer Terminal:</p>
-            <pre>./bin/gaia-setup-personal doctor
-./bin/gaia-setup-personal wizard</pre>
-          </div>
-
-          <div class="warn">
+        <section id="zip">
+          <h2>What’s in the zip folder</h2>
+          <p>After unzipping, you will see several files. Only one starts setup.</p>
+          <table>
+            <thead>
+              <tr><th>File</th><th>What to do</th></tr>
+            </thead>
+            <tbody>
+              <tr class="yes">
+                <td>Start GAIA Personal Setup.command (Mac)<br />Start GAIA Personal Setup.bat (Windows)</td>
+                <td><strong>Double-click this</strong> to start setup.</td>
+              </tr>
+              <tr class="yes">
+                <td>00-START-HERE.txt</td>
+                <td>Read first — short instructions.</td>
+              </tr>
+              <tr class="yes">
+                <td>docs/user-guide.html</td>
+                <td>This help guide (open in your browser).</td>
+              </tr>
+              <tr class="no">
+                <td>gaia-setup-personal / .exe</td>
+                <td>Engine file. Do not start with this alone.</td>
+              </tr>
+              <tr class="no">
+                <td>ui, templates, examples</td>
+                <td>Internal files used by setup. Leave them in the folder.</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tip">
             <strong>Important</strong>
-            Keep Docker Desktop open while your AI Assistant is running.
-            If Docker is closed, the AI Assistant stops.
+            Keep all files together in the same folder. Do not move only the Start file out by itself.
           </div>
         </section>
 
         <section id="wizard">
           <h2>Using the setup screens</h2>
-          <p>The setup walks you through a few short screens.</p>
-
+          <p>The setup page opens on your computer only (not a public website).</p>
           <table>
             <thead>
               <tr><th>Screen</th><th>What to do</th></tr>
@@ -328,59 +368,51 @@
             <tbody>
               <tr>
                 <td>Name your AI Assistant</td>
-                <td>Give it a friendly name, like “Hermione” or “Work AI Assistant”. Add your name if asked.</td>
+                <td>Pick a friendly name (for example Hermione). Add your name if asked.</td>
               </tr>
               <tr>
                 <td>Folder access</td>
-                <td>Choose which folders it may use. You can skip this and add none.</td>
+                <td>Choose folders with <strong>Browse</strong>, or skip for chat-only.</td>
               </tr>
               <tr>
                 <td>AI model</td>
-                <td>Paste your AI key from <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> (or another supported provider). Get a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.</td>
+                <td>Paste your key from <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter</a>.</td>
               </tr>
               <tr>
                 <td>Messaging</td>
-                <td>Optional. Add a Telegram or Discord bot token if you want to chat there.</td>
+                <td>Optional Telegram or Discord bot token.</td>
               </tr>
               <tr>
                 <td>Password</td>
-                <td>Create a dashboard password (at least 10 characters). Write it down somewhere safe.</td>
+                <td>Dashboard password, at least 10 characters. Save it somewhere safe.</td>
               </tr>
               <tr>
                 <td>Review &amp; Launch</td>
-                <td>Check everything looks right, then start your AI Assistant.</td>
+                <td>Check details, then start your AI Assistant.</td>
               </tr>
             </tbody>
           </table>
-
-          <div class="tip">
-            <strong>Tip</strong>
-            Use the Browse button to pick folders. You should not need to type long file paths.
-          </div>
         </section>
 
         <section id="folders">
-          <h2>Folder access (simple explanation)</h2>
+          <h2>Folder access</h2>
           <p>
             Your AI Assistant always has a private space for its own notes and settings.
-            That private space is not your Documents or Desktop.
+            That is not your Documents or Desktop.
           </p>
-          <p>
-            If you want the AI Assistant to read your files, you must choose those folders.
-          </p>
-
+          <p>If you want it to read your files, you must choose those folders.</p>
           <table>
             <thead>
-              <tr><th>What you choose</th><th>What it means</th></tr>
+              <tr><th>Choice</th><th>Meaning</th></tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>No folders</strong></td>
-                <td>Chat only. The AI Assistant cannot see your normal computer files.</td>
+                <td>Chat only. It cannot see your normal computer files.</td>
               </tr>
               <tr>
                 <td><strong>Read-only</strong></td>
-                <td>It can look at files in that folder, but cannot change them. Safest choice.</td>
+                <td>It can look at files, but not change them. Safest.</td>
               </tr>
               <tr>
                 <td><strong>Can edit</strong></td>
@@ -388,11 +420,9 @@
               </tr>
             </tbody>
           </table>
-
           <div class="warn">
             <strong>Recommendation</strong>
-            Start with <strong>Read-only</strong> for one folder you care about,
-            like a Projects or Notes folder. You can always change this later with help.
+            Start with one <strong>Read-only</strong> folder (for example Projects or Notes).
           </div>
         </section>
 
@@ -401,93 +431,50 @@
           <div class="steps">
             <div class="step">
               <div>
-                <strong>Make sure Docker Desktop is running</strong>
-                <p>Open Docker Desktop first.</p>
+                <strong>Open Docker Desktop</strong>
+                <p>Your AI Assistant needs Docker running.</p>
               </div>
             </div>
             <div class="step">
               <div>
-                <strong>Open your AI Assistant dashboard</strong>
-                <p>If you use Terminal:</p>
-                <pre>./bin/gaia-setup-personal list
-./bin/gaia-setup-personal open hermione2</pre>
-                <p class="mini">Replace hermione2 with your AI Assistant name/id if different.</p>
-              </div>
-            </div>
-            <div class="step">
-              <div>
-                <strong>Chat or use the dashboard</strong>
+                <strong>Open the dashboard</strong>
                 <p>
-                  Log in with the username and password you set during setup
-                  (username is often <code>admin</code>).
+                  If you still have the setup folder, you can run the Start file again,
+                  or open the dashboard link you saved after launch
+                  (usually something like <code>http://127.0.0.1:9121</code>).
                 </p>
               </div>
             </div>
-          </div>
-
-          <div class="plain-box">
-            <strong>Useful commands (optional)</strong>
-            <pre>./bin/gaia-setup-personal list
-./bin/gaia-setup-personal stop hermione2
-./bin/gaia-setup-personal start hermione2
-./bin/gaia-setup-personal folders hermione2</pre>
-            <p class="mini" style="margin-top:8px">
-              <code>list</code> shows your AI Assistants.
-              <code>stop</code> / <code>start</code> pause or resume one.
-              <code>folders</code> shows which folders it can access.
-            </p>
+            <div class="step">
+              <div>
+                <strong>Sign in</strong>
+                <p>Use the dashboard username (often <code>admin</code>) and the password you set.</p>
+              </div>
+            </div>
           </div>
         </section>
 
         <section id="update">
           <h2>Update safely</h2>
           <p>
-            When there is a new AI Assistant engine version, use Update.
-            GAIA makes a backup first, then upgrades.
+            When a new version is available, update makes a backup first, then upgrades the AI Assistant engine.
           </p>
-          <pre>./bin/gaia-setup-personal update hermione2</pre>
-          <p>Or update every AI Assistant:</p>
-          <pre>./bin/gaia-setup-personal update</pre>
-
-          <h3>What the backup keeps</h3>
-          <table>
-            <thead>
-              <tr><th>Item</th><th>Why it matters</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>AI Assistant private data</td>
-                <td>Your settings, memory, and local assistant files.</td>
-              </tr>
-              <tr>
-                <td>Setup snapshot</td>
-                <td>A record of ports, folders, and which assistant this is.</td>
-              </tr>
-              <tr>
-                <td>Folder list</td>
-                <td>Which folders you allowed (not always a full copy of those files).</td>
-              </tr>
-            </tbody>
-          </table>
-
           <p class="muted">
-            Backups are saved on your computer under
-            <code>GAIA-Personal/backups</code>.
+            Advanced / support may use a command for this. Everyday users can wait for a new download pack from
+            <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>
+            or follow instructions included with the update.
           </p>
-
-          <div class="tip">
-            <strong>If update says a password file is missing</strong>
-            That usually means this AI Assistant was created with an older setup.
-            Rebuild GAIA, then run update again while the AI Assistant is still running,
-            or ask for help to pass the dashboard password once.
+          <div class="plain-box">
+            <strong>Backups are saved on your computer</strong>
+            <p class="mini" style="margin:8px 0 0">
+              Under your home folder → <code>GAIA-Personal/backups</code>
+            </p>
           </div>
         </section>
 
         <section id="docker">
-          <h2>What if Docker is not installed?</h2>
-          <p>
-            You can still open the setup pages, but Launch will fail until Docker is ready.
-          </p>
+          <h2>If Docker is not installed</h2>
+          <p>Setup may open, but Launch will fail until Docker is ready.</p>
           <div class="steps">
             <div class="step">
               <div>
@@ -497,20 +484,14 @@
             </div>
             <div class="step">
               <div>
-                <strong>Open Docker Desktop and wait</strong>
-                <p>Wait until it finishes starting.</p>
+                <strong>Open it and wait</strong>
+                <p>Wait until Docker finishes starting.</p>
               </div>
             </div>
             <div class="step">
               <div>
-                <strong>Check again</strong>
-                <pre>./bin/gaia-setup-personal doctor</pre>
-              </div>
-            </div>
-            <div class="step">
-              <div>
-                <strong>Launch again</strong>
-                <p>Go back to the wizard and press Launch AI Assistant.</p>
+                <strong>Double-click the Start file again</strong>
+                <p>Then press Launch on the last setup screen.</p>
               </div>
             </div>
           </div>
@@ -524,62 +505,71 @@
             </thead>
             <tbody>
               <tr>
+                <td>setup page not found / ui/wizard.html</td>
+                <td>
+                  You probably opened <code>gaia-setup-personal</code> instead of the Start file.
+                  Go back to the unzipped folder and double-click
+                  <strong>Start GAIA Personal Setup.command</strong> (Mac) or
+                  <strong>.bat</strong> (Windows). Keep all files in that folder together.
+                </td>
+              </tr>
+              <tr>
                 <td>Docker not found / not running</td>
-                <td>Install or open Docker Desktop, wait, then run <code>doctor</code>.</td>
+                <td>Install or open Docker Desktop, wait, try again.</td>
               </tr>
               <tr>
                 <td>Cannot go to the next screen</td>
-                <td>Look for the red error text. Common needs: AI key filled in, password at least 10 characters.</td>
+                <td>Read the red error. Common needs: AI key filled in; password at least 10 characters.</td>
+              </tr>
+              <tr>
+                <td>Mac blocks the Start file</td>
+                <td>Right-click → Open → Open.</td>
               </tr>
               <tr>
                 <td>Browse button does nothing</td>
-                <td>Start setup with the GAIA wizard command, not by double-opening a random HTML file alone.</td>
+                <td>Start with the Start file (not by opening a random HTML file alone).</td>
               </tr>
               <tr>
-                <td>Assistant cannot see my files</td>
-                <td>Check that you selected the folder during setup. Use <code>folders</code> to confirm.</td>
+                <td>AI Assistant cannot see my files</td>
+                <td>Make sure you selected the folder during setup (and used Browse).</td>
               </tr>
               <tr>
                 <td>Dashboard will not open</td>
-                <td>Make sure Docker is running, then use <code>list</code> and <code>open</code>.</td>
-              </tr>
-              <tr>
-                <td>Update fails about gaia-runtime.json</td>
-                <td>Your AI Assistant was made before that file existed. Keep the AI Assistant running and update again after installing the latest GAIA setup, or pass your dashboard password once with help.</td>
+                <td>Confirm Docker is running, then open the dashboard link again.</td>
               </tr>
             </tbody>
           </table>
-
           <div class="danger">
-            <strong>Do not use destroy with delete-data unless you mean it</strong>
-            That can permanently remove the AI Assistant’s private data.
+            <strong>Do not delete data unless you mean it</strong>
+            Avoid any “destroy / delete data” action unless you want to permanently remove the AI Assistant’s private data.
           </div>
         </section>
 
         <section id="privacy">
           <h2>Your data and privacy</h2>
           <p>
-            Your AI Assistant’s private files are stored on this computer in a folder called
-            <strong>GAIA-Personal</strong> inside your home folder.
+            Private AI Assistant files live on this computer in a folder called
+            <strong>GAIA-Personal</strong> in your home folder.
           </p>
           <div class="plain-box">
             <p style="margin:0">
-              On Mac: <code>~/GAIA-Personal</code><br />
-              On Windows: <code>%USERPROFILE%\GAIA-Personal</code>
+              Mac: <code>~/GAIA-Personal</code><br />
+              Windows: <code>%USERPROFILE%\GAIA-Personal</code>
             </p>
           </div>
           <ul class="list" style="margin-top:14px">
-            <li><span class="num">•</span><span>Your AI key and passwords stay local in that folder.</span></li>
-            <li><span class="num">•</span><span>Dashboard access is only on this computer (localhost), not the public internet.</span></li>
-            <li><span class="num">•</span><span>Selected folders are only available if you allow them.</span></li>
-            <li><span class="num">•</span><span>Treat the GAIA-Personal folder like private documents. Do not share it.</span></li>
+            <li><span class="num">•</span><span>Keys and passwords stay local in that folder.</span></li>
+            <li><span class="num">•</span><span>Dashboard access is only on this computer, not the public internet.</span></li>
+            <li><span class="num">•</span><span>Selected folders are available only if you allow them.</span></li>
+            <li><span class="num">•</span><span>Treat GAIA-Personal like private documents. Do not share it.</span></li>
           </ul>
         </section>
       </main>
     </div>
 
     <footer class="footer">
-      GAIA Personal AI Assistant is a product under <a href="https://donvitocodes.com">donvitocodes.com</a>.
+      GAIA Personal AI Assistant is a product under
+      <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>.
       Powered by Hermes Agent (Nous Research), which has its own license.
     </footer>
   </div>
