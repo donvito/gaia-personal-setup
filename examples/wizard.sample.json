@@ -3,6 +3,7 @@
   "ownerName": "Alex Tan",
   "ownerEmail": "alex@example.com",
   "useCase": "personal",
+  "sku": "personal",
   "provider": "openrouter",
   "apiKey": "sk-or-REPLACE-ME",
   "modelId": "openrouter/auto",
@@ -13,12 +14,12 @@
   "dashboardPassword": "change-me-now-1",
   "folders": [
     {
-      "hostPath": "/Users/melvin/Documents",
+      "hostPath": "~/Documents",
       "readOnly": true,
       "label": "Documents"
     },
     {
-      "hostPath": "/Users/melvin/Downloads",
+      "hostPath": "~/Downloads",
       "readOnly": false,
       "label": "Downloads"
     }
