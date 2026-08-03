@@ -212,7 +212,7 @@
               ${badge}
             </div>
             <div class="row-actions">
-              <button class="btn good" data-act="open" type="button">Open dashboard</button>
+              <button class="btn good" data-act="open" type="button" ${running ? "" : "disabled"}>Open dashboard</button>
               <button class="btn" data-act="start" type="button" ${running ? "disabled" : ""}>Start</button>
               <button class="btn warn" data-act="stop" type="button" ${running ? "" : "disabled"}>Stop</button>
               <button class="btn" data-act="update" type="button">Update</button>
