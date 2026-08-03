@@ -172,6 +172,7 @@ func EnsureHome(home string) error {
 		home,
 		filepath.Join(home, CustomersDir),
 		filepath.Join(home, LogsDir),
+		filepath.Join(home, "backups"),
 	}
 	for _, d := range dirs {
 		if err := os.MkdirAll(d, 0o755); err != nil {

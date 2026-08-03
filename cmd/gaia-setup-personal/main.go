@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -21,7 +22,7 @@ var (
 	flagHome      string
 	flagUI        string
 	flagTemplates string
-	version       = "0.1.0"
+	version       = "0.2.0"
 )
 
 func main() {
@@ -40,6 +41,7 @@ Powered by open-source Hermes Agent (Nous Research). Not an official Nous produc
 	root.AddCommand(
 		cmdVersion(), cmdDoctor(), cmdInit(), cmdWizard(), cmdProvision(),
 		cmdList(), cmdStart(), cmdStop(), cmdDestroy(), cmdOpen(), cmdFolders(),
+		cmdUpdate(), cmdBackups(),
 	)
 
 	if err := root.Execute(); err != nil {
@@ -373,6 +375,102 @@ func cmdOpen() *cobra.Command {
 				fmt.Println(url)
 				return openBrowser(url)
 			})
+		},
+	}
+}
+
+func cmdUpdate() *cobra.Command {
+	var (
+		skipPull     bool
+		noBackup     bool
+		backupMounts bool
+		dryRun       bool
+		image        string
+	)
+	c := &cobra.Command{
+		Use:   "update [id]",
+		Short: "Upgrade Hermes engine (backup → pull image → recreate container)",
+		Long: `Upgrade one assistant or all assistants.
+
+Before recreate, GAIA automatically backs up:
+  - instance private data (~/GAIA-Personal/instances/<id>)  [always]
+  - instances.json snapshot                               [always]
+  - mounts.json (list of user folder paths)               [always]
+  - optional full copy of user folder files               [--backup-mounts]
+
+Examples:
+  gaia-setup-personal update
+  gaia-setup-personal update work
+  gaia-setup-personal update --image nousresearch/hermes-agent:v1.2.3
+  gaia-setup-personal update --backup-mounts
+  GAIA_HERMES_IMAGE=nousresearch/hermes-agent:v1.2.3 gaia-setup-personal update`,
+		Args: cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			home, err := resolveHome()
+			if err != nil {
+				return err
+			}
+			opt := provision.UpdateOptions{
+				SkipPull:         skipPull,
+				NoBackup:         noBackup,
+				BackupMountFiles: backupMounts,
+				DryRun:           dryRun,
+				Image:            image,
+			}
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if len(args) == 1 {
+				res, err := provision.UpdateOne(home, args[0], opt)
+				if res != nil {
+					_ = enc.Encode(res)
+				}
+				return err
+			}
+			results, err := provision.UpdateAll(home, opt)
+			_ = enc.Encode(results)
+			return err
+		},
+	}
+	c.Flags().BoolVar(&skipPull, "skip-pull", false, "do not docker pull")
+	c.Flags().BoolVar(&noBackup, "no-backup", false, "skip backup (not recommended)")
+	c.Flags().BoolVar(&backupMounts, "backup-mounts", false, "also copy user folder mount files into backup (can be large/slow)")
+	c.Flags().BoolVar(&dryRun, "dry-run", false, "print plan only")
+	c.Flags().StringVar(&image, "image", "", "Hermes image (default GAIA_HERMES_IMAGE or :latest)")
+	return c
+}
+
+func cmdBackups() *cobra.Command {
+	return &cobra.Command{
+		Use:   "backups [id]",
+		Short: "List local upgrade backups under ~/GAIA-Personal/backups",
+		Args:  cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			home, err := resolveHome()
+			if err != nil {
+				return err
+			}
+			root := filepath.Join(home, "backups")
+			if len(args) == 1 {
+				root = filepath.Join(root, config.Slugify(args[0]))
+			}
+			entries, err := os.ReadDir(root)
+			if err != nil {
+				if os.IsNotExist(err) {
+					fmt.Println("No backups yet.")
+					return nil
+				}
+				return err
+			}
+			if len(entries) == 0 {
+				fmt.Println("No backups yet.")
+				return nil
+			}
+			w := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
+			fmt.Fprintln(w, "PATH")
+			for _, e := range entries {
+				fmt.Fprintln(w, filepath.Join(root, e.Name()))
+			}
+			return w.Flush()
 		},
 	}
 }

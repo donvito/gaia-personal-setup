@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/donvitocodes/gaia-setup-personal/internal/config"
+	"github.com/donvitocodes/gaia-setup-personal/internal/dockerx"
 	"github.com/donvitocodes/gaia-setup-personal/internal/provision"
 )
 
@@ -35,6 +36,8 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("/api/provision", s.handleProvision)
 	mux.HandleFunc("/api/instances", s.handleInstances)
 	mux.HandleFunc("/api/pick-folder", s.handlePickFolder)
+	mux.HandleFunc("/api/update", s.handleUpdate)
+	mux.HandleFunc("/api/doctor", s.handleDoctor)
 	mux.HandleFunc("/", s.handleUI)
 	return mux
 }
@@ -60,6 +63,66 @@ func (s *Server) handleInstances(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "instances": man.Instances})
+}
+
+func (s *Server) handleDoctor(w http.ResponseWriter, r *http.Request) {
+	out := map[string]any{
+		"ok":      true,
+		"home":    s.Home,
+		"image":   config.HermesImage(),
+		"product": config.ProductName,
+	}
+	if err := dockerx.Available(); err != nil {
+		out["ok"] = false
+		out["docker"] = err.Error()
+		writeJSON(w, http.StatusOK, out)
+		return
+	}
+	out["docker"] = "ok"
+	out["dockerVersion"] = dockerx.Version()
+	writeJSON(w, http.StatusOK, out)
+}
+
+type updateBody struct {
+	ID            string `json:"id"`
+	SkipPull      bool   `json:"skipPull"`
+	NoBackup      bool   `json:"noBackup"`
+	BackupMounts  bool   `json:"backupMounts"`
+	Image         string `json:"image"`
+	DryRun        bool   `json:"dryRun"`
+}
+
+func (s *Server) handleUpdate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	var body updateBody
+	if r.Body != nil {
+		_ = json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body)
+	}
+	opt := provision.UpdateOptions{
+		SkipPull:         body.SkipPull,
+		NoBackup:         body.NoBackup,
+		BackupMountFiles: body.BackupMounts,
+		DryRun:           body.DryRun,
+		Image:            body.Image,
+	}
+	if strings.TrimSpace(body.ID) != "" {
+		res, err := provision.UpdateOne(s.Home, body.ID, opt)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": err.Error(), "result": res})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "result": res})
+		return
+	}
+	results, err := provision.UpdateAll(s.Home, opt)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": err.Error(), "results": results})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "results": results})
 }
 
 // handlePickFolder opens a native OS folder dialog (must run gaia-setup-personal wizard, not file://).

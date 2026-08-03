@@ -87,6 +87,43 @@ See `examples/wizard.sample.json` — includes a `folders` array:
 - Containers bind dashboard/API to **127.0.0.1** only
 - Changing folders later requires recreate (`destroy` + `provision`)
 
+## Upgrade path
+
+```bash
+# Upgrade all assistants (backup instance data first, then pull + recreate)
+./bin/gaia-setup-personal update
+
+# One assistant
+./bin/gaia-setup-personal update work
+
+# Pin Hermes version
+./bin/gaia-setup-personal update --image nousresearch/hermes-agent:v1.2.3
+# or
+export GAIA_HERMES_IMAGE=nousresearch/hermes-agent:v1.2.3
+
+# Also copy user folder mount *files* into backup (can be large)
+./bin/gaia-setup-personal update --backup-mounts
+
+# List backups
+./bin/gaia-setup-personal backups
+./bin/gaia-setup-personal backups work
+```
+
+### What update does
+1. **Backup** under `~/GAIA-Personal/backups/<id>/<timestamp>/`
+   - `instance-data/` — Hermes private data (always)
+   - `instances.json` + `instance.json` — manifest snapshot
+   - `mounts.json` — list of user folder paths
+   - `mounts/` — optional full file copy (`--backup-mounts`)
+2. `docker pull` image (unless `--skip-pull`)
+3. Recreate container with **same** data dir, ports, and folder mounts
+4. Dashboard password kept via `gaia-runtime.json` in the instance folder (chmod 600)
+
+API (local wizard server): `POST /api/update` with optional `{"id":"work"}`.
+
+### Upgrade the installer app
+Replace the `gaia-setup-personal` binary / release bundle; data home stays `~/GAIA-Personal`.
+
 ## Commands
 
 | Command | Description |
@@ -95,6 +132,8 @@ See `examples/wizard.sample.json` — includes a `folders` array:
 | `init` | Create `~/GAIA-Personal` |
 | `wizard` | End-user UI on loopback **8788** |
 | `provision` | Create assistant + mounts |
+| `update [id]` | Backup + upgrade engine |
+| `backups [id]` | List upgrade backups |
 | `list` | All assistants |
 | `folders <id>` | Show mounts |
 | `start` / `stop` / `destroy` / `open` | Lifecycle |

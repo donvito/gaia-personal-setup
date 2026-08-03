@@ -330,29 +330,15 @@ func Run(home string, req *Request, templatesRoot string) (*Result, error) {
 		_ = dockerx.RemoveContainer(cname, true)
 	}
 
-	args := []string{
-		"run", "-d",
-		"--name", cname,
-		"--restart", "unless-stopped",
-		"--memory", "2g",
-		"-v", dataDir + ":/opt/data",
+	if err := writeRuntime(dataDir, req.DashboardUser, req.DashboardPassword, secret); err != nil {
+		return nil, err
 	}
-	// Customer-selected folders
-	for _, f := range req.Folders {
-		args = append(args, "-v", f.DockerVolumeArg())
-	}
-	args = append(args,
-		"-p", fmt.Sprintf("127.0.0.1:%d:9119", dashPort),
-		"-p", fmt.Sprintf("127.0.0.1:%d:8642", apiPort),
-		"-e", "HERMES_DASHBOARD=1",
-		"-e", "HERMES_DASHBOARD_BASIC_AUTH_USERNAME="+req.DashboardUser,
-		"-e", "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD="+req.DashboardPassword,
-		"-e", "HERMES_DASHBOARD_BASIC_AUTH_SECRET="+secret,
-		image,
-		"gateway", "run",
-	)
 
-	if _, err := dockerx.Run(args...); err != nil {
+	if err := startContainer(inst, image, &RuntimeCreds{
+		DashboardUser:     req.DashboardUser,
+		DashboardPassword: req.DashboardPassword,
+		DashboardSecret:   secret,
+	}); err != nil {
 		return nil, err
 	}
 
