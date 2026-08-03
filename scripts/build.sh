@@ -27,6 +27,9 @@ copy_common() {
   local d="$1"
   mkdir -p "$d/ui" "$d/templates" "$d/examples" "$d/docs"
   cp ui/wizard.html "$d/ui/"
+  if [[ -f ui/dashboard.html ]]; then
+    cp ui/dashboard.html "$d/ui/"
+  fi
   cp -R templates/* "$d/templates/" 2>/dev/null || true
   cp examples/wizard.sample.json "$d/examples/" 2>/dev/null || true
   cp README.md LICENSE "$d/" 2>/dev/null || true

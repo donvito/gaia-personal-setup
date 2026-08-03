@@ -149,22 +149,27 @@ func cmdWizard() *cobra.Command {
 			if ui == "" {
 				return fmt.Errorf("setup page not found (ui/wizard.html). Re-install GAIA Personal Setup from donvitocodes.com")
 			}
+			dash := wizard.FindDashboard("")
 			tpl := wizard.FindTemplates(flagTemplates)
-			srv := &wizard.Server{Addr: addr, UIFile: ui, TemplatesRoot: tpl, Home: home}
+			srv := &wizard.Server{Addr: addr, UIFile: ui, DashboardFile: dash, TemplatesRoot: tpl, Home: home}
 			url := "http://127.0.0.1:8788"
 			if addr != "" {
 				url = "http://" + addr
 			}
-			fmt.Println("GAIA Personal AI Assistant setup")
+			// Open management dashboard (buttons for start/stop/update). Setup is at /setup.
+			openURL := url + "/"
+			fmt.Println("GAIA Personal AI Assistant")
 			fmt.Println("Brand: https://donvitocodes.com")
 			fmt.Println()
-			fmt.Println("Opening setup page:", url)
-			fmt.Println("Keep this window open while you use the setup page.")
+			fmt.Println("Dashboard (manage):", openURL)
+			fmt.Println("Create new setup:  ", url+"/setup")
+			fmt.Println()
+			fmt.Println("Keep this window open while you use the pages.")
 			fmt.Println("Close this window when you are finished.")
 			fmt.Println()
 			go func() {
 				time.Sleep(400 * time.Millisecond)
-				_ = openBrowser(url)
+				_ = openBrowser(openURL)
 			}()
 			return srv.ListenAndServe()
 		},

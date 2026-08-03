@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GAIA Personal — My AI Assistants</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --ink: #1e1b17;
+      --muted: #6d655d;
+      --line: #ded4c7;
+      --accent: #f68d31;
+      --accent-dark: #b85b10;
+      --good: #117a4d;
+      --danger: #b42318;
+      --shadow: 0 18px 50px rgba(34,25,14,.12);
+      --radius: 16px;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(246,141,49,.16), transparent 28rem),
+        linear-gradient(180deg, #fbf7ef, var(--bg));
+      min-height: 100vh;
+    }
+    a { color: var(--accent-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .shell { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 48px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-flex; padding: 6px 10px; border-radius: 999px;
+      border: 1px solid rgba(246,141,49,.35); background: rgba(246,141,49,.1);
+      color: var(--accent-dark); font-size: 12px; font-weight: 750; margin-bottom: 8px;
+    }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.04em; }
+    .sub { margin: 8px 0 0; color: var(--muted); max-width: 36rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 12px; min-height: 42px; padding: 8px 14px; font-weight: 750; cursor: pointer;
+      font: inherit;
+    }
+    .btn:hover { border-color: #c9b8a4; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #241305; }
+    .btn.good { background: rgba(17,122,77,.1); border-color: rgba(17,122,77,.25); color: var(--good); }
+    .btn.warn { background: rgba(246,141,49,.12); border-color: rgba(154,90,0,.25); }
+    .btn.danger { background: rgba(180,35,24,.08); border-color: rgba(180,35,24,.25); color: var(--danger); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .status {
+      display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    .pill {
+      background: rgba(255,250,242,.95); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; box-shadow: var(--shadow);
+    }
+    .pill .k { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .pill .v { margin-top: 4px; font-weight: 750; word-break: break-word; }
+
+    .card {
+      background: rgba(255,250,242,.95); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: flex-start; }
+    .name { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+    .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .meta code { font-family: var(--mono); font-size: 12px; }
+    .badge-run, .badge-stop {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .badge-run { background: rgba(17,122,77,.12); color: var(--good); }
+    .badge-stop { background: rgba(109,101,93,.12); color: var(--muted); }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .empty {
+      text-align: center; padding: 36px 18px; color: var(--muted);
+    }
+    .empty h2 { margin: 0 0 8px; color: var(--ink); }
+    #toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+      background: #211b15; color: #fff4e6; padding: 12px 16px; border-radius: 12px;
+      max-width: min(520px, calc(100% - 24px)); display: none; z-index: 50;
+      box-shadow: var(--shadow); font-size: 14px;
+    }
+    #toast.show { display: block; }
+    #toast.err { background: #5c1712; }
+    .busy { opacity: .7; pointer-events: none; }
+    footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px; }
+    @media (max-width: 720px) {
+      .status { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="badge">GAIA Personal AI Assistant · donvitocodes.com</div>
+        <h1>My AI Assistants</h1>
+        <p class="sub">Click buttons below — no Terminal needed. Keep the small GAIA window open while you use this page.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnRefresh" type="button">Refresh</button>
+        <button class="btn" id="btnDoctor" type="button">Check system</button>
+        <a class="btn primary" href="/setup">Create new AI Assistant</a>
+      </div>
+    </header>
+
+    <div class="status">
+      <div class="pill"><div class="k">Docker</div><div class="v" id="stDocker">…</div></div>
+      <div class="pill"><div class="k">Assistants</div><div class="v" id="stCount">…</div></div>
+      <div class="pill"><div class="k">Data folder</div><div class="v" id="stHome">…</div></div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>
+      Brand: <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>
+      · Help: open <code>docs/user-guide.html</code> in your GAIA folder
+    </footer>
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg, err) => {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show" + (err ? " err" : "");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.className = ""; }, 4200);
+    };
+
+    async function api(path, opts) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...opts,
+      });
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok || (data && data.ok === false)) {
+        const msg = (data && (data.error || data.message)) || (res.status + " " + res.statusText);
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function refresh() {
+      document.body.classList.add("busy");
+      try {
+        const [doc, inst] = await Promise.all([
+          api("/api/doctor"),
+          api("/api/instances"),
+        ]);
+        $("stDocker").textContent = doc.ok ? ("OK" + (doc.dockerVersion ? " · " + doc.dockerVersion : "")) : (doc.docker || "Not ready");
+        $("stDocker").style.color = doc.ok ? "var(--good)" : "var(--danger)";
+        $("stHome").textContent = inst.home || doc.home || "—";
+        const rows = inst.instances || [];
+        $("stCount").textContent = String(rows.length);
+        renderList(rows);
+      } catch (e) {
+        toast(String(e.message || e), true);
+        $("list").innerHTML = `<div class="card empty"><h2>Cannot load dashboard</h2><p>Is the GAIA window still open? ${escapeHtml(String(e.message || e))}</p></div>`;
+      } finally {
+        document.body.classList.remove("busy");
+      }
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+
+    function renderList(rows) {
+      const root = $("list");
+      if (!rows.length) {
+        root.innerHTML = `
+          <div class="card empty">
+            <h2>No AI Assistants yet</h2>
+            <p>Create your first one with the setup wizard.</p>
+            <p style="margin-top:14px"><a class="btn primary" href="/setup">Create new AI Assistant</a></p>
+          </div>`;
+        return;
+      }
+      root.innerHTML = rows.map((r) => {
+        const running = !!r.running;
+        const badge = running
+          ? `<span class="badge-run">● Running</span>`
+          : `<span class="badge-stop">○ Stopped</span>`;
+        const folders = (r.folders && r.folders.length)
+          ? r.folders.map(f => escapeHtml(f.label || f.hostPath)).join(", ")
+          : "No extra folders";
+        return `
+          <div class="card" data-id="${escapeHtml(r.id)}">
+            <div class="card-head">
+              <div>
+                <div class="name">${escapeHtml(r.name || r.id)}</div>
+                <div class="meta">
+                  id <code>${escapeHtml(r.id)}</code>
+                  · port <code>${r.dashboardPort || "—"}</code>
+                  · ${escapeHtml(folders)}
+                </div>
+              </div>
+              ${badge}
+            </div>
+            <div class="row-actions">
+              <button class="btn good" data-act="open" type="button">Open dashboard</button>
+              <button class="btn" data-act="start" type="button" ${running ? "disabled" : ""}>Start</button>
+              <button class="btn warn" data-act="stop" type="button" ${running ? "" : "disabled"}>Stop</button>
+              <button class="btn" data-act="update" type="button">Update</button>
+              <button class="btn danger" data-act="remove" type="button">Remove</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function act(id, action) {
+      document.body.classList.add("busy");
+      try {
+        if (action === "open") {
+          const data = await api("/api/instance/open", { method: "POST", body: JSON.stringify({ id }) });
+          toast("Opening " + (data.url || "dashboard"));
+        } else if (action === "start") {
+          await api("/api/instance/start", { method: "POST", body: JSON.stringify({ id }) });
+          toast("Started " + id);
+        } else if (action === "stop") {
+          await api("/api/instance/stop", { method: "POST", body: JSON.stringify({ id }) });
+          toast("Stopped " + id);
+        } else if (action === "update") {
+          if (!confirm("Update “" + id + "”? This backs up first, then upgrades the engine. May take a few minutes.")) return;
+          toast("Updating " + id + "… please wait");
+          const data = await api("/api/update", { method: "POST", body: JSON.stringify({ id }) });
+          const path = data.result && data.result.backupPath;
+          toast("Updated " + id + (path ? " · backup saved" : ""));
+        } else if (action === "remove") {
+          if (!confirm("Remove assistant “" + id + "”?\n\nThis stops it and removes it from your list.")) return;
+          const deleteData = confirm("Also delete its private data folder?\n\nOK = delete data forever\nCancel = keep data on disk");
+          await api("/api/instance/destroy", {
+            method: "POST",
+            body: JSON.stringify({ id, deleteData }),
+          });
+          toast(deleteData ? "Removed " + id + " and data" : "Removed " + id + " (data kept)");
+        }
+        await refresh();
+      } catch (e) {
+        toast(String(e.message || e), true);
+      } finally {
+        document.body.classList.remove("busy");
+      }
+    }
+
+    $("list").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-act]");
+      if (!btn) return;
+      const card = btn.closest("[data-id]");
+      if (!card) return;
+      act(card.getAttribute("data-id"), btn.getAttribute("data-act"));
+    });
+    $("btnRefresh").onclick = () => refresh();
+    $("btnDoctor").onclick = async () => {
+      try {
+        const d = await api("/api/doctor");
+        toast(d.ok ? "System OK — Docker ready" : ("Problem: " + (d.docker || "check Docker")), !d.ok);
+        await refresh();
+      } catch (e) {
+        toast(String(e.message || e), true);
+      }
+    };
+
+    refresh();
+    setInterval(refresh, 15000);
+  </script>
+</body>
+</html>
