@@ -53,6 +53,8 @@
     }
 
     * { box-sizing: border-box; }
+    /* Author display rules must not override the hidden attribute */
+    [hidden] { display: none !important; }
     html, body { height: 100%; }
     body {
       margin: 0;
@@ -1071,16 +1073,19 @@
 
             <div class="field" id="baseUrlField" hidden>
               <label for="baseUrl">API base URL <span class="req">*</span></label>
-              <input id="baseUrl" type="text" placeholder="https://api.example.com/v1" autocomplete="off" />
+              <div class="field-control">
+                <input id="baseUrl" type="text" placeholder="https://api.example.com/v1" autocomplete="off" />
+              </div>
             </div>
 
             <div class="field">
               <label for="apiKey">API key <span class="req">*</span></label>
-              <div class="input-row">
-                <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" />
-                <button type="button" class="ghost-btn" id="toggleKey" aria-pressed="false">Show</button>
+              <div class="field-control">
+                <div class="input-row">
+                  <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" />
+                  <button type="button" class="ghost-btn" id="toggleKey" aria-pressed="false">Show</button>
+                </div>
               </div>
-              <p class="hint">Stored only in your private GAIA data space. Never shown in full after save in production.</p>
             </div>
 
             <div class="field">
@@ -1095,9 +1100,7 @@
               <p class="hint">You can switch models anytime in the dashboard.</p>
             </div>
 
-            <div class="note warn">
-              <strong>Local mode:</strong> On Launch, this UI POSTs to <code style="font-family:var(--mono);font-size:0.8rem">http://127.0.0.1:8788/api/provision</code> (gaia-setup wizard). Keys are written only under your GAIA home data dir.
-            </div>
+            <p class="hint" style="grid-column:1/-1">Your key stays on this computer in the assistant’s data folder.</p>
           </div>
         </section>
 
@@ -1244,6 +1247,11 @@
       };
 
       const $ = (id) => document.getElementById(id);
+      function fieldVal(id) {
+        const el = $(id);
+        if (!el) return "";
+        return String(el.value || "").trim();
+      }
       const steps = Array.from(document.querySelectorAll(".step"));
       const labels = [
         "Welcome",
@@ -1269,7 +1277,8 @@
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
         if (field === "provider") {
-          $("baseUrlField").hidden = value !== "other";
+          const buf = $("baseUrlField");
+          if (buf) buf.hidden = value !== "other";
         }
       }
 
@@ -1327,9 +1336,13 @@
         $("actionsBar").style.display = n >= TOTAL_SETUP_STEPS ? "none" : "flex";
         $("btnNext").textContent =
           n === TOTAL_SETUP_STEPS - 1 ? "Launch assistant" : n === 0 ? "Get started" : "Continue";
+        // keep provider-dependent fields in sync (CSS grid can fight [hidden] without !important)
+        const buf = $("baseUrlField");
+        if (buf) buf.hidden = state.provider !== "other";
         if (n === TOTAL_SETUP_STEPS - 1) buildReview();
         renderProgress();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        const active = document.querySelector(".step.active");
+        if (active) active.scrollTop = 0;
       }
 
       function fail(msg, ids) {
@@ -1340,6 +1353,7 @@
           const el = $(id);
           if (el) el.classList.add("invalid");
         });
+        try { banner.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {}
         return false;
       }
 
@@ -1360,7 +1374,7 @@
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid contact email.", ["ownerEmail"]);
         }
         if (s === 2) {
-          const key = val("apiKey");
+          const key = fieldVal("apiKey");
           if (key.length < 8) return fail("Paste a valid API key.", ["apiKey"]);
           if (state.provider === "other") {
             const url = $("baseUrl").value.trim();
@@ -1536,7 +1550,7 @@
           useCase: state.useCase,
           provider: state.provider,
           baseUrl: val("baseUrl"),
-          apiKey: val("apiKey"),
+          apiKey: fieldVal("apiKey"),
           modelId: field("modelId") ? field("modelId").value : "",
           channel: state.channel,
           botToken: val("botToken"),
@@ -1639,7 +1653,15 @@
       }
 
       $("btnNext").addEventListener("click", async () => {
-        if (!validate()) return;
+        let ok = false;
+        try {
+          ok = validate();
+        } catch (err) {
+          console.error(err);
+          fail(err && err.message ? err.message : "Something went wrong on this step.");
+          return;
+        }
+        if (!ok) return;
         if (state.step === TOTAL_SETUP_STEPS - 1) {
           const btn = $("btnNext");
           const prev = btn.textContent;
