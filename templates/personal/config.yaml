@@ -1,0 +1,15 @@
+# personal SKU — light family/professional defaults
+# Merged into instance data dir as config.yaml (Hermes reads from /opt/data).
+# Prefer cloud LLM; installer sets keys via .env
+
+# Display / agent personality hooks (Hermes may ignore unknown keys — safe no-ops)
+gaia:
+  sku: personal
+  profile: personal
+
+# Recommended for unattended gateway
+tool_loop_guardrails:
+  hard_stop_enabled: true
+  hard_stop_after:
+    exact_failure: 5
+    idempotent_no_progress: 5

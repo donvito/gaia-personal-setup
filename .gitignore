@@ -1,0 +1,22 @@
+# Binaries
+/bin/
+/dist/
+/gaia-setup-personal
+*.exe
+*.dll
+*.so
+*.dylib
+
+.gaia-dev/
+tmp/
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+**/.env
+**/secrets/
+wizard-out.json
+instances.local.json
+
+vendor/

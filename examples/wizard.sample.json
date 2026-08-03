@@ -1,0 +1,26 @@
+{
+  "assistantName": "Home Helper",
+  "ownerName": "Alex Tan",
+  "ownerEmail": "alex@example.com",
+  "useCase": "personal",
+  "provider": "openrouter",
+  "apiKey": "sk-or-REPLACE-ME",
+  "modelId": "openrouter/auto",
+  "channel": "telegram",
+  "botToken": "123456:REPLACE-ME",
+  "allowlist": "99112233",
+  "dashboardUsername": "admin",
+  "dashboardPassword": "change-me-now-1",
+  "folders": [
+    {
+      "hostPath": "/Users/melvin/Documents",
+      "readOnly": true,
+      "label": "Documents"
+    },
+    {
+      "hostPath": "/Users/melvin/Downloads",
+      "readOnly": false,
+      "label": "Downloads"
+    }
+  ]
+}
