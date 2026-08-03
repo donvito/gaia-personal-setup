@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GAIA Personal — Simple User Guide</title>
+  <title>GAIA Personal AI Assistant — User Guide</title>
   <style>
     :root {
       --bg: #f7f4ee;
@@ -177,11 +177,15 @@
   <div class="shell">
     <header class="hero">
       <div class="card hero-card">
-        <div class="badge">GAIA Personal · Simple guide</div>
-        <h1>Set up your private AI helper on this computer.</h1>
+        <div class="badge">GAIA Personal AI Assistant · donvitocodes.com</div>
+        <h1>Set up your private AI Assistant on this computer.</h1>
         <p class="lede">
           This guide uses everyday language. Follow the steps in order.
-          You do not need to be a developer.
+          You do not need to be a developer. Product branding: <a href="https://donvitocodes.com">donvitocodes.com</a>.
+        </p>
+        <p class="lede" style="margin-top:12px;font-size:15px">
+          Brand: <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>
+          · Recommended AI keys: <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a>
         </p>
         <div class="actions">
           <a class="btn primary" href="#start">Start here</a>
@@ -196,7 +200,7 @@
         <ul class="list">
           <li><span class="num">1</span><span>This computer (Mac or Windows)</span></li>
           <li><span class="num">2</span><span><a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> installed and running</span></li>
-          <li><span class="num">3</span><span>Your AI provider key (for example OpenRouter)</span></li>
+          <li><span class="num">3</span><span>Your AI provider key from <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> (recommended)</span></li>
           <li><span class="num">4</span><span>Optional: a Telegram or Discord bot token for chat</span></li>
         </ul>
       </aside>
@@ -220,7 +224,7 @@
         <section id="what">
           <h2>What is GAIA?</h2>
           <p>
-            GAIA Personal Setup helps you run a private AI assistant on
+            GAIA Personal Setup helps you run a private AI Assistant on
             <strong>your own computer</strong>.
           </p>
           <p>
@@ -231,14 +235,14 @@
             <strong>In plain words</strong>
             <p class="muted" style="margin:8px 0 0">
               GAIA is the installer and control app.<br />
-              The assistant itself runs in a secure “box” on your computer called a container
+              The AI Assistant itself runs in a secure “box” on your computer called a container
               (Docker does that part).<br />
               Your chats and settings stay on this computer by default.
             </p>
           </div>
           <div class="tip">
             <strong>Good to know</strong>
-            You can create more than one assistant, for example Work and Home.
+            You can create more than one AI Assistant, for example Work and Home.
             Each one has its own settings and memory.
           </div>
         </section>
@@ -285,7 +289,7 @@
               <div>
                 <strong>Fill in the screens and press Launch</strong>
                 <p>
-                  Name your assistant, choose folders (optional), add your AI key,
+                  Name your AI Assistant, choose folders (optional), add your AI key,
                   set a dashboard password, then launch.
                 </p>
               </div>
@@ -294,8 +298,8 @@
 
           <div class="warn">
             <strong>Important</strong>
-            Keep Docker Desktop open while your assistant is running.
-            If Docker is closed, the assistant stops.
+            Keep Docker Desktop open while your AI Assistant is running.
+            If Docker is closed, the AI Assistant stops.
           </div>
         </section>
 
@@ -309,8 +313,8 @@
             </thead>
             <tbody>
               <tr>
-                <td>Name your assistant</td>
-                <td>Give it a friendly name, like “Hermione” or “Work helper”. Add your name if asked.</td>
+                <td>Name your AI Assistant</td>
+                <td>Give it a friendly name, like “Hermione” or “Work AI Assistant”. Add your name if asked.</td>
               </tr>
               <tr>
                 <td>Folder access</td>
@@ -318,7 +322,7 @@
               </tr>
               <tr>
                 <td>AI model</td>
-                <td>Paste your AI key from your provider (for example OpenRouter).</td>
+                <td>Paste your AI key from <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> (or another supported provider). Get a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.</td>
               </tr>
               <tr>
                 <td>Messaging</td>
@@ -330,7 +334,7 @@
               </tr>
               <tr>
                 <td>Review &amp; Launch</td>
-                <td>Check everything looks right, then start your assistant.</td>
+                <td>Check everything looks right, then start your AI Assistant.</td>
               </tr>
             </tbody>
           </table>
@@ -344,11 +348,11 @@
         <section id="folders">
           <h2>Folder access (simple explanation)</h2>
           <p>
-            Your assistant always has a private space for its own notes and settings.
+            Your AI Assistant always has a private space for its own notes and settings.
             That private space is not your Documents or Desktop.
           </p>
           <p>
-            If you want the assistant to read your files, you must choose those folders.
+            If you want the AI Assistant to read your files, you must choose those folders.
           </p>
 
           <table>
@@ -358,7 +362,7 @@
             <tbody>
               <tr>
                 <td><strong>No folders</strong></td>
-                <td>Chat only. The assistant cannot see your normal computer files.</td>
+                <td>Chat only. The AI Assistant cannot see your normal computer files.</td>
               </tr>
               <tr>
                 <td><strong>Read-only</strong></td>
@@ -389,11 +393,11 @@
             </div>
             <div class="step">
               <div>
-                <strong>Open your assistant dashboard</strong>
+                <strong>Open your AI Assistant dashboard</strong>
                 <p>If you use Terminal:</p>
                 <pre>./bin/gaia-setup-personal list
 ./bin/gaia-setup-personal open hermione2</pre>
-                <p class="mini">Replace hermione2 with your assistant name/id if different.</p>
+                <p class="mini">Replace hermione2 with your AI Assistant name/id if different.</p>
               </div>
             </div>
             <div class="step">
@@ -414,7 +418,7 @@
 ./bin/gaia-setup-personal start hermione2
 ./bin/gaia-setup-personal folders hermione2</pre>
             <p class="mini" style="margin-top:8px">
-              <code>list</code> shows your assistants.
+              <code>list</code> shows your AI Assistants.
               <code>stop</code> / <code>start</code> pause or resume one.
               <code>folders</code> shows which folders it can access.
             </p>
@@ -424,11 +428,11 @@
         <section id="update">
           <h2>Update safely</h2>
           <p>
-            When there is a new assistant engine version, use Update.
+            When there is a new AI Assistant engine version, use Update.
             GAIA makes a backup first, then upgrades.
           </p>
           <pre>./bin/gaia-setup-personal update hermione2</pre>
-          <p>Or update every assistant:</p>
+          <p>Or update every AI Assistant:</p>
           <pre>./bin/gaia-setup-personal update</pre>
 
           <h3>What the backup keeps</h3>
@@ -438,7 +442,7 @@
             </thead>
             <tbody>
               <tr>
-                <td>Assistant private data</td>
+                <td>AI Assistant private data</td>
                 <td>Your settings, memory, and local assistant files.</td>
               </tr>
               <tr>
@@ -459,8 +463,8 @@
 
           <div class="tip">
             <strong>If update says a password file is missing</strong>
-            That usually means this assistant was created with an older setup.
-            Rebuild GAIA, then run update again while the assistant is still running,
+            That usually means this AI Assistant was created with an older setup.
+            Rebuild GAIA, then run update again while the AI Assistant is still running,
             or ask for help to pass the dashboard password once.
           </div>
         </section>
@@ -492,7 +496,7 @@
             <div class="step">
               <div>
                 <strong>Launch again</strong>
-                <p>Go back to the wizard and press Launch assistant.</p>
+                <p>Go back to the wizard and press Launch AI Assistant.</p>
               </div>
             </div>
           </div>
@@ -527,21 +531,21 @@
               </tr>
               <tr>
                 <td>Update fails about gaia-runtime.json</td>
-                <td>Your assistant was made before that file existed. Keep the assistant running and update again after installing the latest GAIA setup, or pass your dashboard password once with help.</td>
+                <td>Your AI Assistant was made before that file existed. Keep the AI Assistant running and update again after installing the latest GAIA setup, or pass your dashboard password once with help.</td>
               </tr>
             </tbody>
           </table>
 
           <div class="danger">
             <strong>Do not use destroy with delete-data unless you mean it</strong>
-            That can permanently remove the assistant’s private data.
+            That can permanently remove the AI Assistant’s private data.
           </div>
         </section>
 
         <section id="privacy">
           <h2>Your data and privacy</h2>
           <p>
-            Your assistant’s private files are stored on this computer in a folder called
+            Your AI Assistant’s private files are stored on this computer in a folder called
             <strong>GAIA-Personal</strong> inside your home folder.
           </p>
           <div class="plain-box">
@@ -561,8 +565,8 @@
     </div>
 
     <footer class="footer">
-      GAIA Personal Setup helps you run Hermes Agent on your computer.
-      Hermes Agent is made by Nous Research and has its own license.
+      GAIA Personal AI Assistant is a product under <a href="https://donvitocodes.com">donvitocodes.com</a>.
+      Powered by Hermes Agent (Nous Research), which has its own license.
     </footer>
   </div>
 </body>
