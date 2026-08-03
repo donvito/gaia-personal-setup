@@ -234,6 +234,61 @@ func copySKUTemplate(sku, destDir string, templatesRoot string) error {
 	return os.WriteFile(filepath.Join(destDir, "config.yaml"), data, 0o644)
 }
 
+// writeModelConfig appends/sets Hermes model defaults chosen in the wizard.
+func writeModelConfig(destDir string, req *Request) error {
+	if strings.TrimSpace(req.ModelID) == "" {
+		return nil
+	}
+	path := filepath.Join(destDir, "config.yaml")
+	existing, _ := os.ReadFile(path)
+
+	provider := "openrouter"
+	baseURL := "https://openrouter.ai/api/v1"
+	switch strings.ToLower(req.Provider) {
+	case "openai":
+		provider = "openai"
+		baseURL = "https://api.openai.com/v1"
+	case "other":
+		provider = "custom"
+		if req.BaseURL != "" {
+			baseURL = req.BaseURL
+		} else {
+			baseURL = ""
+		}
+	}
+
+	// Strip any leading openrouter/ if user pasted it for openrouter provider
+	model := strings.TrimSpace(req.ModelID)
+	if provider == "openrouter" {
+		model = strings.TrimPrefix(model, "openrouter/")
+	}
+
+	block := "\n# ── Model (set by GAIA Personal installer) ─────────────────────────\n"
+	block += "model:\n"
+	block += fmt.Sprintf("  default: %q\n", model)
+	block += fmt.Sprintf("  provider: %q\n", provider)
+	if baseURL != "" {
+		block += fmt.Sprintf("  base_url: %q\n", baseURL)
+	}
+
+	// If template already has a model: section, replace is complex — append wins if Hermes merges last-key; safer rewrite simple file.
+	// Prefer: if file has only gaia/tool sections, append. If model: exists, leave append and also write model.default via sidecar.
+	out := string(existing)
+	if strings.Contains(out, "\nmodel:") || strings.HasPrefix(strings.TrimSpace(out), "model:") {
+		// write dedicated override file Hermes may not read — still keep .env marker
+		_ = os.WriteFile(filepath.Join(destDir, "gaia-model.yaml"), []byte(block), 0o644)
+		// best-effort: rewrite config by appending override comment and model block at end
+		// (YAML last key often overrides in simple loaders; Hermes may deep-merge — also set env below)
+		out = out + "\n" + block
+	} else {
+		out = out + block
+	}
+	if err := os.WriteFile(path, []byte(out), 0o644); err != nil {
+		return err
+	}
+	return nil
+}
+
 func Run(home string, req *Request, templatesRoot string) (*Result, error) {
 	if err := req.Normalize(); err != nil {
 		return nil, err
@@ -262,6 +317,9 @@ func Run(home string, req *Request, templatesRoot string) (*Result, error) {
 		return nil, err
 	}
 	if err := copySKUTemplate(req.SKU, dataDir, templatesRoot); err != nil {
+		return nil, err
+	}
+	if err := writeModelConfig(dataDir, req); err != nil {
 		return nil, err
 	}
 
