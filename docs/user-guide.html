@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GAIA Personal Setup — User Guide</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --paper: #fffaf2;
+      --ink: #1e1b17;
+      --muted: #6d655d;
+      --line: #ded4c7;
+      --accent: #f68d31;
+      --accent-dark: #b85b10;
+      --good: #117a4d;
+      --warn: #9a5a00;
+      --danger: #b42318;
+      --code-bg: #201c18;
+      --code-ink: #fff4e6;
+      --shadow: 0 24px 70px rgba(34, 25, 14, 0.12);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(246,141,49,.20), transparent 34rem),
+        linear-gradient(180deg, #fbf7ef 0%, var(--bg) 38%, #efe8de 100%);
+      line-height: 1.55;
+    }
+
+    a { color: var(--accent-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--mono); }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero-card, .quick-card, section {
+      background: rgba(255,250,242,.88);
+      border: 1px solid rgba(222,212,199,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card { padding: 34px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 7px 11px;
+      border: 1px solid rgba(246,141,49,.35);
+      border-radius: 999px;
+      color: var(--accent-dark);
+      background: rgba(246,141,49,.10);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .02em;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: .96;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+    .sub {
+      max-width: 680px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 750;
+    }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: #241305; }
+
+    .quick-card { padding: 22px; }
+    .quick-card h2 { margin-top: 0; }
+    .checklist { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .checklist li {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: var(--muted);
+    }
+    .check {
+      width: 24px; height: 24px; border-radius: 8px;
+      background: rgba(17,122,77,.12); color: var(--good);
+      display: inline-grid; place-items: center; font-weight: 900;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 265px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    nav {
+      position: sticky;
+      top: 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,250,242,.86);
+      box-shadow: 0 14px 40px rgba(34, 25, 14, 0.08);
+    }
+    nav strong { display: block; margin-bottom: 10px; }
+    nav a {
+      display: block;
+      padding: 8px 10px;
+      color: var(--muted);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    nav a:hover { background: rgba(246,141,49,.10); color: var(--ink); text-decoration: none; }
+
+    main { display: grid; gap: 18px; }
+    section { padding: 26px; scroll-margin-top: 20px; }
+    h2 { margin: 0 0 12px; font-size: 28px; letter-spacing: -.03em; }
+    h3 { margin: 22px 0 8px; font-size: 18px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+
+    .steps { counter-reset: step; display: grid; gap: 12px; margin-top: 14px; }
+    .step {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 13px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.56);
+    }
+    .step::before {
+      content: counter(step);
+      width: 32px; height: 32px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: #211b15; color: #fff3e6;
+      font-weight: 850;
+    }
+    .step strong { display: block; margin-bottom: 3px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .callout {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px;
+      background: rgba(255,255,255,.55);
+    }
+    .callout.good { border-color: rgba(17,122,77,.25); background: rgba(17,122,77,.07); }
+    .callout.warn { border-color: rgba(154,90,0,.28); background: rgba(246,141,49,.10); }
+    .callout.danger { border-color: rgba(180,35,24,.28); background: rgba(180,35,24,.07); }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+
+    pre {
+      margin: 12px 0 0;
+      padding: 16px;
+      overflow: auto;
+      border-radius: 14px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-family: var(--mono);
+      font-size: .9em;
+    }
+
+    .footer {
+      margin-top: 20px;
+      padding: 18px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .layout, .grid-2 { grid-template-columns: 1fr; }
+      nav { position: static; }
+      .hero-card { padding: 26px; }
+      section { padding: 22px; }
+    }
+    @media print {
+      body { background: #fff; }
+      nav, .hero-actions { display: none; }
+      .shell { width: 100%; padding: 0; }
+      .hero, .layout { display: block; }
+      .hero-card, .quick-card, section { box-shadow: none; break-inside: avoid; }
+      section { margin: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">GAIA Personal Setup · User Guide</div>
+        <h1>Install your private AI assistant on this computer.</h1>
+        <p class="sub">Use this guide to install Docker, run the GAIA wizard, choose folder access, launch your assistant, and safely upgrade it later.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#quick-start">Start setup</a>
+          <a class="btn" href="#upgrade">Upgrade safely</a>
+          <a class="btn" href="#troubleshooting">Troubleshooting</a>
+        </div>
+      </div>
+      <aside class="quick-card">
+        <h2>Before you begin</h2>
+        <ul class="checklist">
+          <li><span class="check">✓</span><span>Install and start <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> on Mac or Windows.</span></li>
+          <li><span class="check">✓</span><span>Have your LLM API key ready, for example OpenRouter.</span></li>
+          <li><span class="check">✓</span><span>Have a Telegram or Discord bot token if you want chat access.</span></li>
+          <li><span class="check">✓</span><span>Decide which folders the assistant may read or edit.</span></li>
+        </ul>
+      </aside>
+    </header>
+
+    <div class="layout">
+      <nav aria-label="Guide navigation">
+        <strong>Guide</strong>
+        <a href="#what-it-does">What GAIA does</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="#wizard">Using the wizard</a>
+        <a href="#folder-access">Folder access</a>
+        <a href="#manage">Manage assistants</a>
+        <a href="#upgrade">Upgrade and backup</a>
+        <a href="#docker">If Docker is missing</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#data">Where data is stored</a>
+      </nav>
+
+      <main>
+        <section id="what-it-does">
+          <h2>What GAIA Personal Setup does</h2>
+          <p>GAIA Personal Setup creates one or more private AI assistants on your computer. Each assistant runs in its own Docker container and has its own private data folder.</p>
+          <div class="grid-2">
+            <div class="callout good">
+              <strong>Private by default</strong>
+              Assistant data lives under <code>~/GAIA-Personal</code>. Extra folders are only available if you select them.
+            </div>
+            <div class="callout good">
+              <strong>Multiple assistants</strong>
+              You can create separate assistants for work, home, family, or a small business.
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Part</th><th>What it means</th></tr></thead>
+            <tbody>
+              <tr><td>GAIA setup app</td><td>The installer and wizard you run on your computer.</td></tr>
+              <tr><td>Hermes Agent</td><td>The assistant engine pulled as a Docker image.</td></tr>
+              <tr><td>Docker</td><td>Runs each assistant in an isolated container.</td></tr>
+              <tr><td>Folder access</td><td>Optional folders mounted into the container at <code>/mnt/gaia/&lt;label&gt;</code>.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="quick-start">
+          <h2>Quick start</h2>
+          <div class="steps">
+            <div class="step"><div><strong>Open Terminal in the GAIA folder</strong><p class="muted">Use the folder where <code>gaia-setup-personal</code> is installed.</p></div></div>
+            <div class="step"><div><strong>Run doctor</strong><p class="muted">This checks Docker and the GAIA home folder.</p><pre>./bin/gaia-setup-personal doctor</pre></div></div>
+            <div class="step"><div><strong>Start the wizard</strong><p class="muted">Open the local setup page in your browser.</p><pre>./bin/gaia-setup-personal wizard</pre><p class="muted">Then open <code>http://127.0.0.1:8788</code>.</p></div></div>
+            <div class="step"><div><strong>Launch assistant</strong><p class="muted">The wizard creates the data folder, pulls the Docker image, and starts the assistant.</p></div></div>
+          </div>
+        </section>
+
+        <section id="wizard">
+          <h2>Using the setup wizard</h2>
+          <p>The wizard is local-only. It runs on <code>127.0.0.1</code> and talks to the GAIA helper on your computer.</p>
+          <div class="steps">
+            <div class="step"><div><strong>Name your assistant</strong><p>Enter the assistant name, owner details, and primary use.</p></div></div>
+            <div class="step"><div><strong>Choose folder access</strong><p>Select folders with <strong>Browse for a folder…</strong>. Leave empty for a chat-only assistant.</p></div></div>
+            <div class="step"><div><strong>Connect AI model</strong><p>Choose provider and paste your API key. Keys stay local in the assistant data folder.</p></div></div>
+            <div class="step"><div><strong>Connect messaging</strong><p>Paste the Telegram or Discord bot token if you want chat integration.</p></div></div>
+            <div class="step"><div><strong>Set dashboard password</strong><p>Use at least 10 characters.</p></div></div>
+            <div class="step"><div><strong>Review and Launch</strong><p>Confirm ports, folders, and settings, then launch.</p></div></div>
+          </div>
+        </section>
+
+        <section id="folder-access">
+          <h2>Folder access</h2>
+          <p>If you do not select a folder, the assistant only uses its private GAIA data folder. It cannot read your Documents, Downloads, Desktop, or other files unless you grant access.</p>
+          <div class="grid-2">
+            <div class="callout good">
+              <strong>Recommended: Read-only</strong>
+              Use read-only when the assistant only needs to search, summarize, or answer questions about files.
+            </div>
+            <div class="callout warn">
+              <strong>Use edit access carefully</strong>
+              Use read-write only for folders where the assistant is allowed to create or change files.
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Choice</th><th>What happens</th></tr></thead>
+            <tbody>
+              <tr><td>No folders selected</td><td>Only <code>~/GAIA-Personal/instances/&lt;id&gt;</code> is mounted to <code>/opt/data</code>.</td></tr>
+              <tr><td>Read-only folder</td><td>The assistant can read files but cannot modify them.</td></tr>
+              <tr><td>Can edit folder</td><td>The assistant can read, create, and modify files in that selected folder.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="manage">
+          <h2>Manage assistants</h2>
+          <p>Use these commands from the GAIA setup folder.</p>
+          <pre>./bin/gaia-setup-personal list
+./bin/gaia-setup-personal open work
+./bin/gaia-setup-personal folders work
+./bin/gaia-setup-personal stop work
+./bin/gaia-setup-personal start work</pre>
+          <div class="callout danger">
+            <strong>Destroy warning</strong>
+            <code>destroy</code> removes the container. Only use <code>--delete-data</code> if you really want to delete the assistant data folder too.
+          </div>
+        </section>
+
+        <section id="upgrade">
+          <h2>Upgrade and backup</h2>
+          <p>GAIA has an upgrade command that backs up first, then recreates the assistant container with the same data folder, ports, and folder mounts.</p>
+          <pre># Upgrade all assistants
+./bin/gaia-setup-personal update
+
+# Upgrade one assistant
+./bin/gaia-setup-personal update work
+
+# Use a specific Hermes image
+./bin/gaia-setup-personal update --image nousresearch/hermes-agent:v1.2.3
+
+# Also copy selected user folder files into backup (can be large)
+./bin/gaia-setup-personal update --backup-mounts
+
+# List backups
+./bin/gaia-setup-personal backups
+./bin/gaia-setup-personal backups work</pre>
+          <h3>What gets backed up</h3>
+          <table>
+            <thead><tr><th>Backup item</th><th>Default?</th><th>Where</th></tr></thead>
+            <tbody>
+              <tr><td>Assistant private data</td><td>Yes</td><td><code>backups/&lt;id&gt;/&lt;timestamp&gt;/instance-data/</code></td></tr>
+              <tr><td>Manifest snapshot</td><td>Yes</td><td><code>instances.json</code> and <code>instance.json</code></td></tr>
+              <tr><td>Folder access list</td><td>Yes</td><td><code>mounts.json</code></td></tr>
+              <tr><td>Full copy of user selected folders</td><td>No, opt-in</td><td><code>mounts/</code> when using <code>--backup-mounts</code></td></tr>
+            </tbody>
+          </table>
+          <p class="muted">Backups stay local under <code>~/GAIA-Personal/backups</code>.</p>
+        </section>
+
+        <section id="docker">
+          <h2>If Docker is not installed</h2>
+          <p>The wizard can open, but Launch cannot start the assistant until Docker is installed and running.</p>
+          <div class="steps">
+            <div class="step"><div><strong>Install Docker Desktop</strong><p>Download from <a href="https://www.docker.com/products/docker-desktop/">docker.com/products/docker-desktop</a>.</p></div></div>
+            <div class="step"><div><strong>Start Docker Desktop</strong><p>Wait until Docker says it is running.</p></div></div>
+            <div class="step"><div><strong>Run doctor again</strong><pre>./bin/gaia-setup-personal doctor</pre></div></div>
+            <div class="step"><div><strong>Launch again</strong><p>Return to the wizard and click Launch assistant.</p></div></div>
+          </div>
+        </section>
+
+        <section id="troubleshooting">
+          <h2>Troubleshooting</h2>
+          <table>
+            <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Docker CLI not found</td><td>Install Docker Desktop, restart Terminal, then run <code>doctor</code>.</td></tr>
+              <tr><td>Docker daemon not reachable</td><td>Open Docker Desktop and wait until it is running.</td></tr>
+              <tr><td>Cannot continue in wizard</td><td>Check the visible error message. API key must be filled on the AI step; password must be 10+ characters.</td></tr>
+              <tr><td>Browse button does nothing</td><td>Run the wizard through <code>gaia-setup-personal wizard</code>, not by opening the HTML file directly.</td></tr>
+              <tr><td>Assistant cannot see files</td><td>Confirm the folder was selected and check <code>gaia-setup-personal folders &lt;id&gt;</code>.</td></tr>
+              <tr><td>Dashboard not opening</td><td>Run <code>list</code> and open the dashboard URL shown for that assistant.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="data">
+          <h2>Where data is stored</h2>
+          <pre>~/GAIA-Personal/
+├── instances.json
+├── instances/
+│   └── &lt;assistant-id&gt;/
+│       ├── .env
+│       ├── config.yaml
+│       ├── gaia-runtime.json
+│       └── FOLDERS.md
+└── backups/
+    └── &lt;assistant-id&gt;/
+        └── &lt;timestamp&gt;/</pre>
+          <div class="callout warn">
+            <strong>Keep this folder private</strong>
+            It may contain local configuration and secrets such as API keys or dashboard credentials.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footer">
+      GAIA Personal Setup is a customer-facing installer shell around Hermes Agent. Hermes Agent remains separately licensed by Nous Research.
+    </footer>
+  </div>
+</body>
+</html>

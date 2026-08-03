@@ -31,6 +31,16 @@ Your PC
 2. Internet (pull image + call your LLM provider)
 3. ~2 GB free RAM per assistant (cloud models)
 
+## User guide
+
+Open the HTML guide here:
+
+```text
+docs/user-guide.html
+```
+
+It covers install, Docker, the setup wizard, folder access, upgrades, backups, and troubleshooting.
+
 ## Quick start
 
 ```bash
