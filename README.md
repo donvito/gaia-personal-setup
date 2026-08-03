@@ -11,7 +11,7 @@
 - Each assistant = **one Docker container** + **one private data folder**
 - **Choose folders** on the PC each assistant may read (or write)
 - Own LLM API key (BYOK) and own Telegram/Discord bot
-- Local dashboard per assistant (`http://127.0.0.1:…`)
+- Local dashboard per assistant (`http://<assistant>.localhost:…`)
 
 ```text
 Your PC
@@ -108,6 +108,10 @@ See `examples/wizard.sample.json` — includes a `folders` array:
 - UI defaults new folders to **read-only**
 - Refuses mounting `/`, `/etc`, `docker.sock`, etc.
 - Containers bind dashboard/API to **127.0.0.1** only
+- Default ports:
+  - macOS/Linux: dashboard starts at `9121`, API starts at `8643`
+  - Windows: dashboard starts at `19121`, API starts at `18643` to avoid Docker Desktop localhost binding issues seen on some Windows machines
+- Browser links use per-assistant hostnames like `http://aorus.localhost:19121` so multiple Hermes dashboards can stay logged in at the same time
 - Changing folders later requires recreate (`destroy` + `provision`)
 
 ## Upgrade path
