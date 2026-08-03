@@ -32,3 +32,35 @@ func TestNextPortsUsesConfiguredBaseAndSkipsUsed(t *testing.T) {
 		t.Fatalf("NextPorts = %d/%d, want 19123/18645", dash, api)
 	}
 }
+
+func TestParseWindowsExcludedPorts(t *testing.T) {
+	blocked := portBlocker{}
+	parseWindowsExcludedPorts(`
+Protocol tcp Port Exclusion Ranges
+
+Start Port    End Port
+----------    --------
+      5357        5426
+      8585        8684
+     50000       50059     *
+`, blocked, "test")
+	for _, p := range []int{5357, 5426, 8585, 8675, 8684, 50000, 50059} {
+		if _, ok := blocked[p]; !ok {
+			t.Fatalf("expected port %d to be blocked", p)
+		}
+	}
+	for _, p := range []int{5427, 8584, 8685, 49999, 50060} {
+		if _, ok := blocked[p]; ok {
+			t.Fatalf("expected port %d to be free", p)
+		}
+	}
+}
+
+func TestChoosePortSkipsBlockedAndUsed(t *testing.T) {
+	used := map[int]bool{19121: true}
+	blocked := portBlocker{19122: "excluded"}
+	got := choosePort(19121, used, blocked)
+	if got != 19123 {
+		t.Fatalf("choosePort = %d, want 19123", got)
+	}
+}

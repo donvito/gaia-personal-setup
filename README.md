@@ -110,7 +110,11 @@ See `examples/wizard.sample.json` — includes a `folders` array:
 - Containers bind dashboard/API to **127.0.0.1** only
 - Default ports:
   - macOS/Linux: dashboard starts at `9121`, API starts at `8643`
-  - Windows: dashboard starts at `19121`, API starts at `18643` to avoid Docker Desktop localhost binding issues seen on some Windows machines
+  - Windows: dashboard starts at `19121`, API starts at `18643`
+- Before assigning a port, GAIA skips:
+  - ports already used by other GAIA assistants
+  - active local listeners
+  - Windows TCP excluded ranges reserved by WSL2/Hyper-V/WinNAT (`netsh interface ipv4/ipv6 show excludedportrange protocol=tcp`)
 - Browser links use per-assistant hostnames like `http://aorus.localhost:19121` so multiple Hermes dashboards can stay logged in at the same time
 - Changing folders later requires recreate (`destroy` + `provision`)
 

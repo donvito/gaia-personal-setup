@@ -149,31 +149,10 @@ func (m *Manifest) Remove(id string) bool {
 	return found
 }
 
-func defaultBasePortsForGOOS(goos string) (dashboard, api int) {
-	dashboard, api = 9121, 8643
-	// Docker Desktop on Windows can fail binding localhost ports in the 8xxx/9xxx
-	// range on some machines. The same mappings work when moved to 1xxxx, e.g.
-	// 9121->19121 and 8643->18643. Keep Mac/Linux unchanged.
-	if goos == "windows" {
-		dashboard, api = 19121, 18643
-	}
-	return dashboard, api
-}
-
 func defaultBasePorts() (dashboard, api int) {
 	dashboard, api = defaultBasePortsForGOOS(runtime.GOOS)
-	if v := strings.TrimSpace(os.Getenv("GAIA_BASE_DASHBOARD_PORT")); v != "" {
-		var p int
-		if _, err := fmt.Sscanf(v, "%d", &p); err == nil && p > 0 {
-			dashboard = p
-		}
-	}
-	if v := strings.TrimSpace(os.Getenv("GAIA_BASE_API_PORT")); v != "" {
-		var p int
-		if _, err := fmt.Sscanf(v, "%d", &p); err == nil && p > 0 {
-			api = p
-		}
-	}
+	dashboard = envPort("GAIA_BASE_DASHBOARD_PORT", dashboard)
+	api = envPort("GAIA_BASE_API_PORT", api)
 	return dashboard, api
 }
 
@@ -184,13 +163,11 @@ func (m *Manifest) NextPorts() (dashboard, api int) {
 		usedD[inst.DashboardPort] = true
 		usedA[inst.APIPort] = true
 	}
-	dashboard, api = defaultBasePorts()
-	for usedD[dashboard] {
-		dashboard++
-	}
-	for usedA[api] {
-		api++
-	}
+	dashBase, apiBase := defaultBasePorts()
+	blocked := blockedPorts()
+	dashboard = choosePort(dashBase, usedD, blocked)
+	usedA[dashboard] = true // never assign the same host port to dashboard and API
+	api = choosePort(apiBase, usedA, blocked)
 	return dashboard, api
 }
 

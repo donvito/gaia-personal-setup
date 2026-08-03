@@ -552,8 +552,9 @@
                 <td>
                   Use <strong>Open dashboard</strong> from the GAIA page (not a bookmarked 127.0.0.1 link).
                   Each assistant opens as <code>name.localhost:port</code> so logins stay separate.
-                  On Windows, new assistants use higher ports like <code>19121</code> and <code>18643</code>
-                  because Docker Desktop can reject some lower localhost port bindings.
+                  On Windows, new assistants use higher ports like <code>19121</code> and <code>18643</code>.
+                  GAIA also avoids ports currently in use and Windows reserved/excluded TCP ranges created by
+                  WSL2, Hyper-V, Docker Desktop, or WinNAT.
                 </td>
               </tr>
             </tbody>
