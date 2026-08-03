@@ -92,3 +92,24 @@ func Version() string {
 	}
 	return out
 }
+
+// ContainerEnv returns env key=value pairs from a container (exists or not running ok).
+func ContainerEnv(name string) (map[string]string, error) {
+	out, err := Run("inspect", "-f", `{{range .Config.Env}}{{println .}}{{end}}`, name)
+	if err != nil {
+		return nil, err
+	}
+	m := map[string]string{}
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		m[k] = v
+	}
+	return m, nil
+}

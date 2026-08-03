@@ -41,7 +41,18 @@ docs/user-guide.html
 
 It covers install, Docker, the setup wizard, folder access, upgrades, backups, and troubleshooting.
 
-## Quick start
+## Quick start (non-technical)
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it.
+2. Open the GAIA setup folder.
+3. **Double-click:**
+   - **Mac:** `Start GAIA Personal Setup.command`
+   - **Windows:** `Start GAIA Personal Setup.bat` (or `gaia-setup-personal.exe`)
+4. Browser opens `http://127.0.0.1:8788` — keep the small window open.
+
+Brand: [donvitocodes.com](https://donvitocodes.com)
+
+## Quick start (developers)
 
 ```bash
 cd gaia-setup-personal
@@ -49,8 +60,10 @@ go build -o bin/gaia-setup-personal ./cmd/gaia-setup-personal
 
 ./bin/gaia-setup-personal doctor
 ./bin/gaia-setup-personal init
-./bin/gaia-setup-personal wizard    # http://127.0.0.1:8788
+./bin/gaia-setup-personal wizard    # or just: ./bin/gaia-setup-personal
 ```
+
+No-args / double-click defaults to the setup wizard.
 
 ### CLI with folder mounts
 

@@ -249,7 +249,7 @@
 
         <section id="start">
           <h2>Start here</h2>
-          <p>Do these steps once.</p>
+          <p>Do these steps once. You should not need the Terminal.</p>
 
           <div class="steps">
             <div class="step">
@@ -264,36 +264,50 @@
             </div>
             <div class="step">
               <div>
-                <strong>Open the GAIA setup app</strong>
+                <strong>Open the GAIA folder</strong>
                 <p>
-                  Open the GAIA Personal Setup folder on your computer.
-                  If you were given a simple app/installer, open that.
-                  If you use Terminal, run the wizard command below.
+                  Unzip the GAIA Personal AI Assistant setup pack from
+                  <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>.
                 </p>
-                <pre>./bin/gaia-setup-personal doctor
-./bin/gaia-setup-personal wizard</pre>
-                <p class="mini">The doctor check makes sure Docker is ready. The wizard opens the setup page.</p>
               </div>
             </div>
             <div class="step">
               <div>
-                <strong>Open the setup page in your browser</strong>
+                <strong>Double-click Start</strong>
                 <p>
-                  Go to:
+                  <strong>Mac:</strong> double-click
+                  <code>Start GAIA Personal Setup.command</code><br />
+                  <strong>Windows:</strong> double-click
+                  <code>Start GAIA Personal Setup.bat</code>
+                  (or <code>gaia-setup-personal.exe</code>)
                 </p>
-                <pre>http://127.0.0.1:8788</pre>
-                <p class="mini">This page only works on your computer. It is not a public website.</p>
+                <p class="mini">
+                  Your browser should open the setup page automatically.
+                  Keep the small setup window open while you work.
+                </p>
+                <div class="warn" style="margin-top:10px">
+                  <strong>Mac tip</strong>
+                  If Mac says the file cannot be opened, right-click it → <strong>Open</strong> → Open.
+                </div>
               </div>
             </div>
             <div class="step">
               <div>
-                <strong>Fill in the screens and press Launch</strong>
+                <strong>Fill in the screens and press Launch AI Assistant</strong>
                 <p>
-                  Name your AI Assistant, choose folders (optional), add your AI key,
+                  Name your AI Assistant, choose folders (optional), add your
+                  <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> key,
                   set a dashboard password, then launch.
                 </p>
               </div>
             </div>
+          </div>
+
+          <div class="plain-box">
+            <strong>Optional (advanced)</strong>
+            <p class="mini" style="margin:8px 0 0">If you prefer Terminal:</p>
+            <pre>./bin/gaia-setup-personal doctor
+./bin/gaia-setup-personal wizard</pre>
           </div>
 
           <div class="warn">

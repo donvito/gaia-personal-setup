@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/donvitocodes/gaia-setup-personal/internal/config"
 	"github.com/donvitocodes/gaia-setup-personal/internal/dockerx"
@@ -26,14 +27,22 @@ var (
 )
 
 func main() {
+	// Double-click / no-args: open the setup wizard (non-technical default).
+	if len(os.Args) == 1 {
+		os.Args = append(os.Args, "wizard")
+	}
+
 	root := &cobra.Command{
 		Use:   "gaia-setup-personal",
-		Short: "GAIA Personal — install private Hermes assistants on your computer",
-		Long: `GAIA Personal Setup lets you run one or more Hermes Agent assistants as Docker
-containers on your PC. Each assistant has its own data folder. You choose which
-host folders each assistant may access (bind mounts).
+		Short: "GAIA Personal AI Assistant setup (donvitocodes.com)",
+		Long: `GAIA Personal Setup lets you run one or more private AI Assistants on your computer.
 
+Double-click the app (or run with no arguments) to open the setup wizard.
+Advanced users can still use CLI commands: doctor, list, update, etc.
+
+Branding: https://donvitocodes.com
 Powered by open-source Hermes Agent (Nous Research). Not an official Nous product.`,
+		SilenceUsage: true,
 	}
 	root.PersistentFlags().StringVar(&flagHome, "home", "", "data home (default ~/GAIA-Personal)")
 	root.PersistentFlags().StringVar(&flagTemplates, "templates", "", "path to templates/")
@@ -45,6 +54,12 @@ Powered by open-source Hermes Agent (Nous Research). Not an official Nous produc
 	)
 
 	if err := root.Execute(); err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		// Keep double-click window open long enough to read the error.
+		if len(os.Args) >= 2 && os.Args[1] == "wizard" {
+			fmt.Fprintln(os.Stderr, "\nPress Enter to close…")
+			_, _ = fmt.Scanln()
+		}
 		os.Exit(1)
 	}
 }
@@ -131,13 +146,24 @@ func cmdWizard() *cobra.Command {
 				return err
 			}
 			ui := wizard.FindUI(flagUI)
+			if ui == "" {
+				return fmt.Errorf("setup page not found (ui/wizard.html). Re-install GAIA Personal Setup from donvitocodes.com")
+			}
 			tpl := wizard.FindTemplates(flagTemplates)
 			srv := &wizard.Server{Addr: addr, UIFile: ui, TemplatesRoot: tpl, Home: home}
+			url := "http://127.0.0.1:8788"
+			if addr != "" {
+				url = "http://" + addr
+			}
+			fmt.Println("GAIA Personal AI Assistant setup")
+			fmt.Println("Brand: https://donvitocodes.com")
+			fmt.Println()
+			fmt.Println("Opening setup page:", url)
+			fmt.Println("Keep this window open while you use the setup page.")
+			fmt.Println("Close this window when you are finished.")
+			fmt.Println()
 			go func() {
-				url := "http://127.0.0.1:8788"
-				if addr != "" {
-					url = "http://" + addr
-				}
+				time.Sleep(400 * time.Millisecond)
 				_ = openBrowser(url)
 			}()
 			return srv.ListenAndServe()
@@ -386,6 +412,8 @@ func cmdUpdate() *cobra.Command {
 		backupMounts bool
 		dryRun       bool
 		image        string
+		dashUser     string
+		dashPass     string
 	)
 	c := &cobra.Command{
 		Use:   "update [id]",
@@ -398,11 +426,15 @@ Before recreate, GAIA automatically backs up:
   - mounts.json (list of user folder paths)               [always]
   - optional full copy of user folder files               [--backup-mounts]
 
+If gaia-runtime.json is missing (older installs), update recovers dashboard
+auth from the running container, or you can pass --dashboard-pass once.
+
 Examples:
   gaia-setup-personal update
   gaia-setup-personal update work
   gaia-setup-personal update --image nousresearch/hermes-agent:v1.2.3
   gaia-setup-personal update --backup-mounts
+  gaia-setup-personal update hermione2 --dashboard-pass 'your-pass'
   GAIA_HERMES_IMAGE=nousresearch/hermes-agent:v1.2.3 gaia-setup-personal update`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -411,11 +443,13 @@ Examples:
 				return err
 			}
 			opt := provision.UpdateOptions{
-				SkipPull:         skipPull,
-				NoBackup:         noBackup,
-				BackupMountFiles: backupMounts,
-				DryRun:           dryRun,
-				Image:            image,
+				SkipPull:          skipPull,
+				NoBackup:          noBackup,
+				BackupMountFiles:  backupMounts,
+				DryRun:            dryRun,
+				Image:             image,
+				DashboardUser:     dashUser,
+				DashboardPassword: dashPass,
 			}
 			enc := json.NewEncoder(os.Stdout)
 			enc.SetIndent("", "  ")
@@ -436,6 +470,8 @@ Examples:
 	c.Flags().BoolVar(&backupMounts, "backup-mounts", false, "also copy user folder mount files into backup (can be large/slow)")
 	c.Flags().BoolVar(&dryRun, "dry-run", false, "print plan only")
 	c.Flags().StringVar(&image, "image", "", "Hermes image (default GAIA_HERMES_IMAGE or :latest)")
+	c.Flags().StringVar(&dashUser, "dashboard-user", "", "dashboard username override (default admin / stored)")
+	c.Flags().StringVar(&dashPass, "dashboard-pass", "", "dashboard password if gaia-runtime.json missing and container gone")
 	return c
 }
 

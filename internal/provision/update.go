@@ -22,6 +22,9 @@ type UpdateOptions struct {
 	DryRun bool
 	// Image overrides config.HermesImage() when non-empty.
 	Image string
+	// DashboardUser/Password override when gaia-runtime.json is missing.
+	DashboardUser     string
+	DashboardPassword string
 }
 
 // UpdateResult is one assistant upgrade outcome.
@@ -86,9 +89,9 @@ func UpdateOne(home string, id string, opt UpdateOptions) (*UpdateResult, error)
 		}
 	}
 
-	rt, err := readRuntime(inst.DataDir)
+	rt, err := resolveRuntime(inst.Container, inst.DataDir, inst.DashboardUser, opt.DashboardUser, opt.DashboardPassword)
 	if err != nil {
-		return nil, fmt.Errorf("cannot recreate %s: %w (tip: open dashboard password is stored in instance gaia-runtime.json from first install)", id, err)
+		return nil, fmt.Errorf("cannot recreate %s: %w", id, err)
 	}
 
 	// Re-validate mounts still exist
