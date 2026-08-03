@@ -2,6 +2,7 @@ package wizard
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -15,6 +16,9 @@ import (
 	"github.com/donvitocodes/gaia-setup-personal/internal/dockerx"
 	"github.com/donvitocodes/gaia-setup-personal/internal/provision"
 )
+
+// ErrAlreadyRunning means another GAIA Personal wizard is already serving on the address.
+var ErrAlreadyRunning = errors.New("wizard already running")
 
 type Server struct {
 	Addr          string
@@ -221,8 +225,7 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-func (s *Server) ListenAndServe() error {
-	addr := s.Addr
+func NormalizeAddr(addr string) (string, error) {
 	if addr == "" {
 		addr = "127.0.0.1:8788"
 	}
@@ -230,15 +233,93 @@ func (s *Server) ListenAndServe() error {
 		addr = "127.0.0.1" + addr
 	}
 	if !strings.HasPrefix(addr, "127.0.0.1") && !strings.HasPrefix(addr, "localhost") {
-		return fmt.Errorf("wizard must bind loopback only, got %s", addr)
+		return "", fmt.Errorf("wizard must bind loopback only, got %s", addr)
 	}
+	return addr, nil
+}
+
+// BaseURL returns the http://host:port URL for a loopback listen address.
+func BaseURL(addr string) string {
+	return "http://" + addr
+}
+
+// ProbeExisting reports whether a GAIA Personal wizard is already serving on addr.
+func ProbeExisting(addr string) bool {
+	addr, err := NormalizeAddr(addr)
+	if err != nil {
+		return false
+	}
+	client := &http.Client{Timeout: 800 * time.Millisecond}
+	resp, err := client.Get(BaseURL(addr) + "/api/health")
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return false
+	}
+	var body struct {
+		OK      bool   `json:"ok"`
+		Product string `json:"product"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&body); err != nil {
+		return false
+	}
+	return body.OK && body.Product == config.ProductName
+}
+
+func looksLikeAddrInUse(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "address already in use") ||
+		strings.Contains(msg, "only one usage of each socket address") ||
+		(strings.Contains(msg, "bind:") && strings.Contains(msg, "in use"))
+}
+
+func portBusyHint(addr string, cause error) error {
+	return fmt.Errorf("cannot start setup UI on %s: %w\n\n"+
+		"Port %s is already in use (common if GAIA Personal Setup is already open).\n"+
+		"Try one of these:\n"+
+		"  1. Open http://%s/ in your browser — the dashboard may already be running\n"+
+		"  2. Close the other GAIA Personal window, then start again\n"+
+		"  3. Use another port: gaia-setup-personal wizard --addr 127.0.0.1:8789",
+		addr, cause, addr, addr)
+}
+
+// Listen binds the loopback address. Call Serve with the returned listener.
+func (s *Server) Listen() (net.Listener, error) {
+	addr, err := NormalizeAddr(s.Addr)
+	if err != nil {
+		return nil, err
+	}
+	s.Addr = addr
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
-		return err
+		if ProbeExisting(addr) {
+			return nil, fmt.Errorf("%w on %s", ErrAlreadyRunning, addr)
+		}
+		if looksLikeAddrInUse(err) {
+			return nil, portBusyHint(addr, err)
+		}
+		return nil, fmt.Errorf("cannot start setup UI on %s: %w", addr, err)
 	}
+	return ln, nil
+}
+
+func (s *Server) Serve(ln net.Listener) error {
 	fmt.Printf("%s wizard: http://%s\n", config.ProductName, ln.Addr().String())
 	fmt.Printf("GAIA_HOME=%s\n", s.Home)
 	return http.Serve(ln, s.handler())
+}
+
+func (s *Server) ListenAndServe() error {
+	ln, err := s.Listen()
+	if err != nil {
+		return err
+	}
+	return s.Serve(ln)
 }
 
 func FindUI(explicit string) string {

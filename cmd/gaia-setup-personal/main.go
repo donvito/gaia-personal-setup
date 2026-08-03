@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -41,7 +42,8 @@ Advanced users can still use CLI commands: doctor, list, update, etc.
 
 Branding: https://donvitocodes.com
 Powered by open-source Hermes Agent (Nous Research). Not an official Nous product.`,
-		SilenceUsage: true,
+		SilenceUsage:  true,
+		SilenceErrors: true, // main prints "Error:" once (avoids duplicate lines on Windows consoles)
 	}
 	root.PersistentFlags().StringVar(&flagHome, "home", "", "data home (default ~/GAIA-Personal)")
 	root.PersistentFlags().StringVar(&flagTemplates, "templates", "", "path to templates/")
@@ -56,8 +58,7 @@ Powered by open-source Hermes Agent (Nous Research). Not an official Nous produc
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		// Keep double-click window open long enough to read the error.
 		if len(os.Args) >= 2 && os.Args[1] == "wizard" {
-			fmt.Fprintln(os.Stderr, "\nPress Enter to close…")
-			_, _ = fmt.Scanln()
+			waitEnter()
 		}
 		os.Exit(1)
 	}
@@ -148,15 +149,43 @@ func cmdWizard() *cobra.Command {
 			if ui == "" {
 				return fmt.Errorf("setup page not found (ui/wizard.html). Re-install GAIA Personal Setup from donvitocodes.com")
 			}
+			listenAddr, err := wizard.NormalizeAddr(addr)
+			if err != nil {
+				return err
+			}
+			url := wizard.BaseURL(listenAddr)
+			openURL := url + "/"
+
+			// Second double-click / already-running instance: reopen browser instead of failing.
+			if wizard.ProbeExisting(listenAddr) {
+				fmt.Println("GAIA Personal AI Assistant")
+				fmt.Println("Brand: https://donvitocodes.com")
+				fmt.Println()
+				fmt.Println("Setup is already running.")
+				fmt.Println("Opening:", openURL)
+				fmt.Println("Create new setup:", url+"/setup")
+				fmt.Println()
+				fmt.Println("You can close this window. Keep the other GAIA Personal window open.")
+				_ = openBrowser(openURL)
+				waitEnter()
+				return nil
+			}
+
 			dash := wizard.FindDashboard("")
 			tpl := wizard.FindTemplates(flagTemplates)
-			srv := &wizard.Server{Addr: addr, UIFile: ui, DashboardFile: dash, TemplatesRoot: tpl, Home: home}
-			url := "http://127.0.0.1:8788"
-			if addr != "" {
-				url = "http://" + addr
+			srv := &wizard.Server{Addr: listenAddr, UIFile: ui, DashboardFile: dash, TemplatesRoot: tpl, Home: home}
+			ln, err := srv.Listen()
+			if err != nil {
+				if errors.Is(err, wizard.ErrAlreadyRunning) {
+					// Race: another instance bound the port between probe and listen.
+					fmt.Println("GAIA Personal AI Assistant")
+					fmt.Println("Setup is already running — opening", openURL)
+					_ = openBrowser(openURL)
+					waitEnter()
+					return nil
+				}
+				return err
 			}
-			// Open management dashboard (buttons for start/stop/update). Setup is at /setup.
-			openURL := url + "/"
 			fmt.Println("GAIA Personal AI Assistant")
 			fmt.Println("Brand: https://donvitocodes.com")
 			fmt.Println()
@@ -170,12 +199,17 @@ func cmdWizard() *cobra.Command {
 				time.Sleep(400 * time.Millisecond)
 				_ = openBrowser(openURL)
 			}()
-			return srv.ListenAndServe()
+			return srv.Serve(ln)
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", "127.0.0.1:8788", "loopback address")
 	c.Flags().StringVar(&flagUI, "ui", "", "path to wizard.html")
 	return c
+}
+
+func waitEnter() {
+	fmt.Fprintln(os.Stderr, "\nPress Enter to close…")
+	_, _ = fmt.Scanln()
 }
 
 func cmdProvision() *cobra.Command {
