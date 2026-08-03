@@ -7,264 +7,452 @@
   <style>
     :root {
       --bg: #f7f4ee;
+      --bg-elevated: #fffaf2;
+      --card: rgba(255, 250, 242, 0.95);
       --ink: #1e1b17;
       --muted: #6d655d;
+      --faint: #8a8176;
       --line: #ded4c7;
+      --line-strong: #c9b8a4;
       --accent: #f68d31;
+      --accent-hover: #e07a1f;
+      --accent-soft: rgba(246, 141, 49, 0.12);
       --accent-dark: #b85b10;
       --good: #117a4d;
+      --good-soft: rgba(17, 122, 77, 0.1);
       --danger: #b42318;
-      --shadow: 0 18px 50px rgba(34,25,14,.12);
+      --danger-soft: rgba(180, 35, 24, 0.08);
+      --warn-soft: rgba(246, 141, 49, 0.12);
+      --shadow: 0 18px 50px rgba(34, 25, 14, 0.12);
+      --shadow-sm: 0 6px 18px rgba(34, 25, 14, 0.08);
       --radius: 16px;
+      --btn-on-accent: #241305;
       --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161310;
+        --bg-elevated: #221c16;
+        --card: rgba(34, 28, 22, 0.96);
+        --ink: #f5efe6;
+        --muted: #b5a89a;
+        --faint: #8a7d70;
+        --line: #3a322a;
+        --line-strong: #52463b;
+        --accent: #f68d31;
+        --accent-hover: #ff9f4a;
+        --accent-soft: rgba(246, 141, 49, 0.16);
+        --accent-dark: #ffc07a;
+        --good: #3dba7a;
+        --good-soft: rgba(61, 186, 122, 0.14);
+        --danger: #f0a090;
+        --danger-soft: rgba(180, 35, 24, 0.22);
+        --warn-soft: rgba(246, 141, 49, 0.14);
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.3);
+        --btn-on-accent: #241305;
+      }
+    }
+
     * { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
     body {
       margin: 0;
       font-family: var(--sans);
       color: var(--ink);
       background:
-        radial-gradient(circle at top left, rgba(246,141,49,.16), transparent 28rem),
-        linear-gradient(180deg, #fbf7ef, var(--bg));
+        radial-gradient(circle at top left, rgba(246, 141, 49, 0.16), transparent 28rem),
+        linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated) 60%, var(--bg)), var(--bg));
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
     a { color: var(--accent-dark); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .shell { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 48px; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between;
-      margin-bottom: 18px;
+    .shell { width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: 0 0 48px; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 0 0;
     }
-    .badge {
-      display: inline-flex; padding: 6px 10px; border-radius: 999px;
-      border: 1px solid rgba(246,141,49,.35); background: rgba(246,141,49,.1);
-      color: var(--accent-dark); font-size: 12px; font-weight: 750; margin-bottom: 8px;
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(145deg, var(--accent), var(--accent-hover));
+      color: var(--btn-on-accent);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 17px;
+      box-shadow: 0 8px 18px rgba(246, 141, 49, 0.3);
     }
-    h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.04em; }
-    .sub { margin: 8px 0 0; color: var(--muted); max-width: 36rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+    .brand-text strong { font-size: 14px; letter-spacing: -0.01em; }
+    .brand-text span { font-size: 11.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .live-dot {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 650; color: var(--muted);
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card);
+    }
+    .live-dot i {
+      width: 7px; height: 7px; border-radius: 999px; background: var(--good);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    .live-dot.err i { background: var(--danger); animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* ---------- Page header ---------- */
+    header.page {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between;
+      margin: 22px 0 18px;
+    }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.04em; line-height: 1.05; }
+    .sub { margin: 8px 0 0; color: var(--muted); max-width: 40rem; font-size: 14.5px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
     .btn {
-      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
-      border-radius: 12px; min-height: 42px; padding: 8px 14px; font-weight: 750; cursor: pointer;
-      font: inherit;
+      appearance: none; border: 1px solid var(--line); background: var(--bg-elevated); color: var(--ink);
+      border-radius: 12px; min-height: 40px; padding: 8px 14px; font-weight: 700; cursor: pointer;
+      font: inherit; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: border-color 130ms ease, background 130ms ease, transform 130ms ease, box-shadow 130ms ease;
     }
-    .btn:hover { border-color: #c9b8a4; }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #241305; }
-    .btn.good { background: rgba(17,122,77,.1); border-color: rgba(17,122,77,.25); color: var(--good); }
-    .btn.warn { background: rgba(246,141,49,.12); border-color: rgba(154,90,0,.25); }
-    .btn.danger { background: rgba(180,35,24,.08); border-color: rgba(180,35,24,.25); color: var(--danger); }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn:hover { border-color: var(--line-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary {
+      background: var(--accent); border-color: var(--accent); color: var(--btn-on-accent);
+      box-shadow: 0 8px 20px rgba(246, 141, 49, 0.28);
+    }
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn.good { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 30%, transparent); color: var(--good); }
+    .btn.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--accent-dark) 30%, transparent); color: var(--accent-dark); }
+    .btn.danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 28%, transparent); color: var(--danger); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn.icon-only { padding: 8px 10px; }
+
     .view-toggle {
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: rgba(255,250,242,.86);
+      display: inline-flex; gap: 3px; padding: 3px;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--card);
     }
     .view-toggle .btn {
-      min-height: 34px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      border-color: transparent;
-      background: transparent;
-      font-size: 13px;
+      min-height: 32px; padding: 5px 11px; border-radius: 9px;
+      border-color: transparent; background: transparent; font-size: 13px; box-shadow: none;
+      color: var(--muted);
     }
-    .view-toggle .btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #241305;
-    }
+    .view-toggle .btn.active { background: var(--accent); color: var(--btn-on-accent); }
 
-    .status {
-      display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 16px;
-    }
+    /* ---------- Status strip ---------- */
+    .status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
     .pill {
-      background: rgba(255,250,242,.95); border: 1px solid var(--line); border-radius: 14px;
-      padding: 12px 14px; box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; box-shadow: var(--shadow-sm);
     }
-    .pill .k { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-    .pill .v { margin-top: 4px; font-weight: 750; word-break: break-word; }
+    .pill-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: var(--accent-soft); color: var(--accent-dark);
+    }
+    .pill-icon svg { width: 18px; height: 18px; }
+    .pill.ok .pill-icon { background: var(--good-soft); color: var(--good); }
+    .pill.bad .pill-icon { background: var(--danger-soft); color: var(--danger); }
+    .pill-body { min-width: 0; }
+    .pill .k { color: var(--faint); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pill .v { margin-top: 2px; font-weight: 750; font-size: 14px; word-break: break-word; line-height: 1.3; }
+    .pill .v small { font-weight: 600; color: var(--muted); font-size: 12px; }
+
+    /* ---------- Assistants list ---------- */
+    #list { display: grid; gap: 14px; }
+    #list.grid-view { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+    #list.list-view { grid-template-columns: 1fr; }
 
     .card {
-      background: rgba(255,250,242,.95); border: 1px solid var(--line); border-radius: var(--radius);
-      box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); padding: 16px;
     }
-    #list { display: grid; gap: 12px; }
-    #list.grid-view {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: start;
-      justify-content: start;
-    }
-    #list.list-view { grid-template-columns: 1fr; }
     .instance-card {
-      display: grid;
-      grid-template-columns: 164px 1fr;
-      gap: 16px;
-      align-items: stretch;
-      margin-bottom: 0;
-      overflow: hidden;
+      display: flex; flex-direction: column; gap: 12px;
+      position: relative; overflow: hidden;
+      transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
     }
-    #list.grid-view .instance-card {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      min-height: 380px;
-      padding: 16px;
+    .instance-card::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent 70%);
+      opacity: 0; transition: opacity 150ms ease;
     }
-    #list.grid-view .assistant-tile {
-      aspect-ratio: auto;
-      min-height: 112px;
-      flex: 0 0 auto;
-      padding: 12px;
+    .instance-card[data-running="1"]::before { opacity: 1; }
+    .instance-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow);
+      transform: translateY(-1px);
     }
-    #list.grid-view .tile-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      font-size: 18px;
-    }
-    #list.grid-view .tile-name {
-      font-size: 24px;
-      line-height: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #list.grid-view .tile-id { display: none; }
-    #list.grid-view .card-body {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-      margin-top: 10px;
-      min-height: 0;
-    }
-    #list.grid-view .name { display: none; }
-    #list.grid-view .card-head { align-items: center; }
-    #list.grid-view .meta {
-      display: none;
-    }
-    #list.grid-view .row-actions {
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    #list.grid-view .row-actions .btn {
-      min-height: 42px;
-      padding: 7px 8px;
-      font-size: 14px;
-      line-height: 1.1;
-    }
-    #list.grid-view .row-actions .btn[data-act="open"] { grid-column: 1 / -1; }
-    #list.grid-view .row-actions .btn[data-act="remove"] { grid-column: 1 / -1; }
-    .assistant-tile {
-      aspect-ratio: 1 / 1;
-      min-height: 148px;
-      border-radius: 14px;
-      border: 1px solid rgba(246,141,49,.28);
-      background:
-        radial-gradient(circle at 24% 18%, rgba(246,141,49,.24), transparent 42%),
-        linear-gradient(145deg, #fff8ee, #f1e5d5);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.65);
-    }
-    .tile-mark {
-      width: 38px; height: 38px; border-radius: 12px;
+
+    .card-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar {
+      position: relative; width: 52px; height: 52px; border-radius: 15px; flex-shrink: 0;
       display: grid; place-items: center;
-      background: var(--accent); color: #241305;
-      font-size: 20px; font-weight: 900;
-      box-shadow: 0 10px 22px rgba(246,141,49,.28);
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.35), transparent 55%),
+        linear-gradient(145deg, var(--accent), var(--accent-hover));
+      color: var(--btn-on-accent); font-size: 23px; font-weight: 900;
+      box-shadow: 0 10px 22px rgba(246, 141, 49, 0.26);
     }
-    .tile-name { font-size: 18px; font-weight: 900; letter-spacing: -.03em; line-height: 1.05; word-break: break-word; }
-    .tile-id { margin-top: 5px; font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-all; }
-    .card-body { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: flex-start; }
-    .name { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
-    .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
-    .meta code { font-family: var(--mono); font-size: 12px; }
+    .status-dot {
+      position: absolute; right: -3px; bottom: -3px;
+      width: 14px; height: 14px; border-radius: 999px;
+      border: 2.5px solid var(--card);
+      background: var(--faint);
+    }
+    .instance-card[data-running="1"] .status-dot { background: var(--good); }
+    .title-wrap { min-width: 0; flex: 1; }
+    .name {
+      font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .id-line {
+      margin-top: 2px; font-family: var(--mono); font-size: 11.5px; color: var(--faint);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .badge-run, .badge-stop {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
       white-space: nowrap;
     }
-    .badge-run { background: rgba(17,122,77,.12); color: var(--good); }
-    .badge-stop { background: rgba(109,101,93,.12); color: var(--muted); }
-    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .empty {
-      text-align: center; padding: 36px 18px; color: var(--muted);
+    .badge-run { background: var(--good-soft); color: var(--good); }
+    .badge-stop { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); }
+    .badge-run::before, .badge-stop::before {
+      content: ""; width: 7px; height: 7px; border-radius: 999px; background: currentColor;
     }
-    .empty h2 { margin: 0 0 8px; color: var(--ink); }
+    .badge-run::before { animation: pulse 2.4s ease-in-out infinite; }
+
+    .meta-list { display: grid; gap: 6px; min-width: 0; flex: 1; }
+    .meta-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      color: var(--muted); font-size: 13px; min-width: 0; line-height: 1.4;
+    }
+    .meta-row svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2.5px; color: var(--faint); }
+    .meta-row .val { min-width: 0; overflow-wrap: anywhere; }
+    .meta-row code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .meta-row a code { color: var(--accent-dark); }
+
+    .row-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+    .row-actions .btn { min-height: 38px; font-size: 13.5px; padding: 7px 10px; }
+    .row-actions .btn[data-act="open"] { grid-column: 1 / -1; }
+    .row-actions .btn[data-act="remove"] { grid-column: 1 / -1; }
+
+    /* list view variant */
+    #list.list-view .instance-card { flex-direction: row; align-items: center; gap: 16px; flex-wrap: wrap; }
+    #list.list-view .card-top { flex: 1 1 300px; }
+    #list.list-view .meta-list { flex: 2 1 320px; }
+    #list.list-view .row-actions {
+      flex: 0 0 auto; margin-top: 0;
+      display: flex; flex-wrap: wrap; justify-content: flex-end;
+    }
+    #list.list-view .row-actions .btn { min-height: 36px; }
+
+    /* ---------- Empty / error / skeleton ---------- */
+    .empty { text-align: center; padding: 48px 18px; color: var(--muted); grid-column: 1 / -1; }
+    .empty .empty-art {
+      width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 22px;
+      display: grid; place-items: center;
+      background: var(--accent-soft); color: var(--accent-dark);
+    }
+    .empty .empty-art svg { width: 34px; height: 34px; }
+    .empty h2 { margin: 0 0 6px; color: var(--ink); letter-spacing: -0.02em; }
+    .empty p { margin: 0; font-size: 14.5px; }
+
+    .skeleton { pointer-events: none; }
+    .sk-block {
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--line) 25%, color-mix(in srgb, var(--line) 40%, transparent) 50%, var(--line) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sk-block, .badge-run::before, .live-dot i { animation: none; }
+      .instance-card, .btn { transition: none; }
+    }
+
+    /* ---------- Modal ---------- */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(20, 14, 8, 0.45);
+      backdrop-filter: blur(3px);
+      display: grid; place-items: center; padding: 20px;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: min(440px, 100%);
+      background: var(--bg-elevated); border: 1px solid var(--line);
+      border-radius: 18px; box-shadow: var(--shadow);
+      padding: 20px;
+      animation: modal-in 160ms ease;
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: none; }
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.02em; }
+    .modal p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .modal-check {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 10px 12px; margin-bottom: 14px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--bg); cursor: pointer;
+      font-size: 13.5px; color: var(--muted); line-height: 1.4;
+    }
+    .modal-check input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--danger); flex-shrink: 0; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* ---------- Toast ---------- */
     #toast {
       position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
-      background: #211b15; color: #fff4e6; padding: 12px 16px; border-radius: 12px;
-      max-width: min(520px, calc(100% - 24px)); display: none; z-index: 50;
-      box-shadow: var(--shadow); font-size: 14px;
+      background: #211b15; color: #fff4e6; padding: 11px 16px; border-radius: 12px;
+      max-width: min(520px, calc(100% - 24px)); display: none; z-index: 70;
+      box-shadow: var(--shadow); font-size: 14px; font-weight: 550;
+      align-items: center; gap: 9px;
     }
-    #toast.show { display: block; }
+    #toast.show { display: flex; }
     #toast.err { background: #5c1712; }
-    .busy { opacity: .7; pointer-events: none; }
-    footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px; }
+    #toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .busy { opacity: 0.7; pointer-events: none; }
+
+    footer { margin-top: 26px; text-align: center; color: var(--faint); font-size: 13px; }
+
     @media (max-width: 980px) {
       #list.grid-view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 720px) {
       .status { grid-template-columns: 1fr; }
-      .instance-card { grid-template-columns: 1fr; }
-      .assistant-tile { aspect-ratio: auto; min-height: 120px; }
       #list.grid-view { grid-template-columns: 1fr; }
-      #list.grid-view .instance-card { aspect-ratio: auto; }
+      #list.list-view .row-actions { flex: 1 1 100%; justify-content: stretch; }
+      #list.list-view .row-actions .btn { flex: 1; }
     }
   </style>
 </head>
 <body>
   <div class="shell">
-    <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">G</div>
+        <div class="brand-text">
+          <strong>GAIA Personal AI Assistant</strong>
+          <span>donvitocodes.com</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="live-dot" id="liveDot" title="Connection to the local GAIA app"><i></i><span id="liveLabel">Connected</span></span>
+      </div>
+    </div>
+
+    <header class="page">
       <div>
-        <div class="badge">GAIA Personal AI Assistant · donvitocodes.com</div>
         <h1>My AI Assistants</h1>
-        <p class="sub">Click buttons below — no Terminal needed. Keep the small GAIA window open while you use this page.</p>
+        <p class="sub">Manage everything from here — no Terminal needed. Keep the small GAIA window open while you use this page.</p>
       </div>
       <div class="actions">
-        <div class="view-toggle" aria-label="Assistant view">
-          <button class="btn active" id="btnCardView" type="button" data-view="grid">Cards</button>
-          <button class="btn" id="btnListView" type="button" data-view="list">List</button>
+        <div class="view-toggle" role="group" aria-label="Assistant view">
+          <button class="btn active" id="btnCardView" type="button" data-view="grid">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="5.2" height="5.2" rx="1.2"/><rect x="9.3" y="1.5" width="5.2" height="5.2" rx="1.2"/><rect x="1.5" y="9.3" width="5.2" height="5.2" rx="1.2"/><rect x="9.3" y="9.3" width="5.2" height="5.2" rx="1.2"/></svg>
+            Cards
+          </button>
+          <button class="btn" id="btnListView" type="button" data-view="list">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg>
+            List
+          </button>
         </div>
-        <button class="btn" id="btnRefresh" type="button">Refresh</button>
-        <button class="btn" id="btnDoctor" type="button">Check system</button>
-        <a class="btn primary" href="/setup">Create new AI Assistant</a>
+        <button class="btn" id="btnRefresh" type="button" title="Refresh status">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 1.8v2.7h-2.7"/></svg>
+          Refresh
+        </button>
+        <button class="btn" id="btnDoctor" type="button" title="Run a quick system check">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8h3l1.7-4.5L9.6 12l1.7-4h3.2"/></svg>
+          Check system
+        </button>
+        <a class="btn primary" href="/setup">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+          Create new AI Assistant
+        </a>
       </div>
     </header>
 
     <div class="status">
-      <div class="pill"><div class="k">Docker</div><div class="v" id="stDocker">…</div></div>
-      <div class="pill"><div class="k">Assistants</div><div class="v" id="stCount">…</div></div>
-      <div class="pill"><div class="k">Data folder</div><div class="v" id="stHome">…</div></div>
+      <div class="pill" id="pillDocker">
+        <div class="pill-icon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 7h13c0 4-2.6 6.5-6.5 6.5S1.5 11 1.5 7z"/><path d="M3.5 7V4.8h2.2V7M6.8 7V4.8H9V7M6.8 4.2V2h2.2v2.2M10.1 7V4.8h2.2V7"/></svg>
+        </div>
+        <div class="pill-body"><div class="k">Docker</div><div class="v" id="stDocker">Checking…</div></div>
+      </div>
+      <div class="pill">
+        <div class="pill-icon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M6 8h.01M10 8h.01M5.5 10.5h5M8 4V1.8M8 1.8h.01" stroke-width="1.6"/></svg>
+        </div>
+        <div class="pill-body"><div class="k">Assistants</div><div class="v" id="stCount">…</div></div>
+      </div>
+      <div class="pill">
+        <div class="pill-icon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3l1.5 1.8H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.8H3a1.5 1.5 0 0 1-1.5-1.5v-7.8z"/></svg>
+        </div>
+        <div class="pill-body"><div class="k">Data folder</div><div class="v" id="stHome">…</div></div>
+      </div>
     </div>
 
-    <div id="list"></div>
+    <div id="list" aria-live="polite"></div>
 
     <footer>
       Brand: <a href="https://donvitocodes.com" target="_blank" rel="noopener">donvitocodes.com</a>
       · Help: open <code>docs/user-guide.html</code> in your GAIA folder
     </footer>
   </div>
-  <div id="toast"></div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle"></h2>
+      <p id="modalBody"></p>
+      <label class="modal-check" id="modalCheckWrap" hidden>
+        <input type="checkbox" id="modalCheck" />
+        <span id="modalCheckLabel"></span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn" id="modalCancel" type="button">Cancel</button>
+        <button class="btn primary" id="modalOk" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
 
   <script>
     const $ = (id) => document.getElementById(id);
     let lastSignature = "";
     let pollInFlight = false;
+    let firstLoadDone = false;
     let currentView = localStorage.getItem("gaiaAssistantView") || "grid";
+
+    const ICONS = {
+      ok: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>',
+      err: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>',
+      link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l6-6M8.5 3h4v4M12.5 9v3.2a1.3 1.3 0 0 1-1.3 1.3H3.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3H7"/></svg>',
+      folder: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3l1.5 1.8H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.8H3a1.5 1.5 0 0 1-1.5-1.5v-7.8z"/></svg>',
+      chat: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M14 7.5c0 2.9-2.7 5.2-6 5.2-.7 0-1.4-.1-2-.3L2.5 13.5l.9-2.6C2.5 10 2 8.8 2 7.5 2 4.6 4.7 2.3 8 2.3s6 2.3 6 5.2z"/></svg>',
+      play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8a.7.7 0 0 1 1.06-.6l8 5.2a.7.7 0 0 1 0 1.2l-8 5.2a.7.7 0 0 1-1.06-.6V2.8z"/></svg>',
+      stop: '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg>',
+      open: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l6-6M8.5 3h4v4M12.5 9v3.2a1.3 1.3 0 0 1-1.3 1.3H3.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3H7"/></svg>',
+      update: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 1.8v2.7h-2.7"/></svg>',
+      trash: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9a1.3 1.3 0 0 0 1.3 1.2h4a1.3 1.3 0 0 0 1.3-1.2L12 4M6.6 7v4.5M9.4 7v4.5"/></svg>',
+    };
 
     const toast = (msg, err) => {
       const el = $("toast");
-      el.textContent = msg;
+      el.innerHTML = (err ? ICONS.err : ICONS.ok) + "<span></span>";
+      el.lastElementChild.textContent = msg;
       el.className = "show" + (err ? " err" : "");
       clearTimeout(toast._t);
       toast._t = setTimeout(() => { el.className = ""; }, 4200);
@@ -285,7 +473,52 @@
     }
 
     function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function setLive(ok) {
+      const dot = $("liveDot");
+      dot.classList.toggle("err", !ok);
+      $("liveLabel").textContent = ok ? "Connected" : "Disconnected";
+    }
+
+    /**
+     * Styled replacement for window.confirm.
+     * @returns {Promise<{ok: boolean, checked: boolean}>}
+     */
+    function confirmDialog({ title, body, confirmText = "Confirm", danger = false, checkboxLabel = "" }) {
+      return new Promise((resolve) => {
+        const backdrop = $("modalBackdrop");
+        const okBtn = $("modalOk");
+        const cancelBtn = $("modalCancel");
+        const checkWrap = $("modalCheckWrap");
+        $("modalTitle").textContent = title;
+        $("modalBody").textContent = body;
+        okBtn.textContent = confirmText;
+        okBtn.className = "btn " + (danger ? "danger" : "primary");
+        checkWrap.hidden = !checkboxLabel;
+        $("modalCheck").checked = false;
+        $("modalCheckLabel").textContent = checkboxLabel;
+        backdrop.hidden = false;
+
+        const done = (ok) => {
+          backdrop.hidden = true;
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          backdrop.removeEventListener("click", onBackdrop);
+          document.removeEventListener("keydown", onKey);
+          resolve({ ok, checked: $("modalCheck").checked });
+        };
+        const onOk = () => done(true);
+        const onCancel = () => done(false);
+        const onBackdrop = (ev) => { if (ev.target === backdrop) done(false); };
+        const onKey = (ev) => { if (ev.key === "Escape") done(false); };
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+        backdrop.addEventListener("click", onBackdrop);
+        document.addEventListener("keydown", onKey);
+        okBtn.focus();
+      });
     }
 
     function listSignature(rows) {
@@ -323,11 +556,11 @@
       if (!badge) {
         badge = document.createElement("span");
         badge.setAttribute("data-run-badge", "1");
-        const head = card.querySelector(".card-head");
+        const head = card.querySelector(".card-top");
         if (head) head.appendChild(badge);
       }
       badge.className = running ? "badge-run" : "badge-stop";
-      badge.textContent = running ? "● Running" : "○ Stopped";
+      badge.textContent = running ? "Running" : "Stopped";
 
       const openBtn = card.querySelector('[data-act="open"]');
       const startBtn = card.querySelector('[data-act="start"]');
@@ -344,15 +577,44 @@
       });
     }
 
+    function fmtCreated(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function renderSkeleton() {
+      const sk = `
+        <div class="card instance-card skeleton" aria-hidden="true">
+          <div class="card-top">
+            <div class="sk-block" style="width:52px;height:52px;border-radius:15px"></div>
+            <div style="flex:1;display:grid;gap:7px">
+              <div class="sk-block" style="height:16px;width:55%"></div>
+              <div class="sk-block" style="height:11px;width:35%"></div>
+            </div>
+          </div>
+          <div style="display:grid;gap:7px">
+            <div class="sk-block" style="height:12px;width:85%"></div>
+            <div class="sk-block" style="height:12px;width:65%"></div>
+          </div>
+          <div class="sk-block" style="height:38px;border-radius:12px"></div>
+        </div>`;
+      $("list").innerHTML = sk + sk + sk;
+    }
+
     function renderList(rows) {
       const root = $("list");
       setView(currentView);
       if (!rows.length) {
         root.innerHTML = `
           <div class="card empty">
+            <div class="empty-art">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M6 8h.01M10 8h.01M5.5 10.5h5M8 4V1.8"/></svg>
+            </div>
             <h2>No AI Assistants yet</h2>
-            <p>Create your first one with the setup wizard.</p>
-            <p style="margin-top:14px"><a class="btn primary" href="/setup">Create new AI Assistant</a></p>
+            <p>Create your first one with the setup wizard — it takes about five minutes.</p>
+            <p style="margin-top:18px"><a class="btn primary" href="/setup">Create new AI Assistant</a></p>
           </div>`;
         lastSignature = "";
         return;
@@ -362,48 +624,50 @@
         const folders = (r.folders && r.folders.length)
           ? r.folders.map(f => escapeHtml(f.label || f.hostPath)).join(", ")
           : "No extra folders";
+        const dashUrl = r.dashboardUrl || (r.dashboardPort ? "http://" + r.id + ".localhost:" + r.dashboardPort : "");
+        const bits = [];
+        if (r.channel) bits.push(escapeHtml(r.channel));
+        if (r.provider) bits.push(escapeHtml(r.provider));
+        const created = fmtCreated(r.createdAt);
+        if (created) bits.push("created " + created);
         return `
-          <div class="card instance-card" data-id="${escapeHtml(r.id)}" data-running="${running ? "1" : "0"}">
-            <div class="assistant-tile">
-              <div class="tile-mark">${escapeHtml((r.name || r.id || "A").slice(0,1).toUpperCase())}</div>
-              <div>
-                <div class="tile-name">${escapeHtml(r.name || r.id)}</div>
-                <div class="tile-id">${escapeHtml(r.id)}</div>
+          <article class="card instance-card" data-id="${escapeHtml(r.id)}" data-running="${running ? "1" : "0"}">
+            <div class="card-top">
+              <div class="avatar" aria-hidden="true">${escapeHtml((r.name || r.id || "A").slice(0, 1).toUpperCase())}<span class="status-dot"></span></div>
+              <div class="title-wrap">
+                <div class="name" title="${escapeHtml(r.name || r.id)}">${escapeHtml(r.name || r.id)}</div>
+                <div class="id-line" title="${escapeHtml(r.id)}">${escapeHtml(r.id)}</div>
               </div>
+              <span data-run-badge="1" class="${running ? "badge-run" : "badge-stop"}">${running ? "Running" : "Stopped"}</span>
             </div>
-            <div class="card-body">
-              <div class="card-head">
-                <div>
-                  <div class="name">${escapeHtml(r.name || r.id)}</div>
-                  <div class="meta">
-                    dashboard <code>${escapeHtml(r.dashboardUrl || (r.dashboardPort ? "http://" + r.id + ".localhost:" + r.dashboardPort : "—"))}</code>
-                    <br /><span class="folders-line">folders <code>${escapeHtml(folders)}</code></span>
-                  </div>
-                </div>
-                <span data-run-badge="1" class="${running ? "badge-run" : "badge-stop"}">${running ? "● Running" : "○ Stopped"}</span>
-              </div>
-              <div class="row-actions">
-                <button class="btn good" data-act="open" type="button" ${running ? "" : "disabled"}>Open dashboard</button>
-                <button class="btn" data-act="start" type="button" ${running ? "disabled" : ""}>Start</button>
-                <button class="btn warn" data-act="stop" type="button" ${running ? "" : "disabled"}>Stop</button>
-                <button class="btn" data-act="update" type="button">Update</button>
-                <button class="btn danger" data-act="remove" type="button">Remove</button>
-              </div>
+            <div class="meta-list">
+              <div class="meta-row">${ICONS.link}<span class="val">${dashUrl ? `<a href="${escapeHtml(dashUrl)}" target="_blank" rel="noopener"><code>${escapeHtml(dashUrl.replace(/^https?:\/\//, ""))}</code></a>` : "<code>—</code>"}</span></div>
+              <div class="meta-row">${ICONS.folder}<span class="val">${folders}</span></div>
+              ${bits.length ? `<div class="meta-row">${ICONS.chat}<span class="val">${bits.join(" · ")}</span></div>` : ""}
             </div>
-          </div>`;
+            <div class="row-actions">
+              <button class="btn good" data-act="open" type="button" ${running ? "" : "disabled"}>${ICONS.open} Open dashboard</button>
+              <button class="btn" data-act="start" type="button" ${running ? "disabled" : ""}>${ICONS.play} Start</button>
+              <button class="btn warn" data-act="stop" type="button" ${running ? "" : "disabled"}>${ICONS.stop} Stop</button>
+              <button class="btn" data-act="update" type="button">${ICONS.update} Update</button>
+              <button class="btn danger" data-act="remove" type="button">${ICONS.trash} Remove</button>
+            </div>
+          </article>`;
       }).join("");
       lastSignature = listSignature(rows);
     }
 
     function applyHeader(doc, inst, rows) {
-      const dockerText = doc.ok ? ("OK" + (doc.dockerVersion ? " · " + doc.dockerVersion : "")) : (doc.docker || "Not ready");
+      const dockerText = doc.ok ? ("Ready" + (doc.dockerVersion ? " · " + doc.dockerVersion : "")) : (doc.docker || "Not ready");
       const dockerEl = $("stDocker");
       if (dockerEl.textContent !== dockerText) dockerEl.textContent = dockerText;
+      $("pillDocker").classList.toggle("ok", !!doc.ok);
+      $("pillDocker").classList.toggle("bad", !doc.ok);
       dockerEl.style.color = doc.ok ? "var(--good)" : "var(--danger)";
       const homeText = inst.home || doc.home || "—";
       if ($("stHome").textContent !== homeText) $("stHome").textContent = homeText;
-      const countText = String(rows.length);
-      if ($("stCount").textContent !== countText) $("stCount").textContent = countText;
+      const runningCount = rows.filter((r) => r.running).length;
+      $("stCount").innerHTML = `${rows.length} <small>· ${runningCount} running</small>`;
     }
 
     /**
@@ -416,23 +680,26 @@
       const force = !!opts.force;
       if (silent && pollInFlight) return;
       if (silent) pollInFlight = true;
-      if (!silent) document.body.classList.add("busy");
+      if (!silent && firstLoadDone) document.body.classList.add("busy");
       try {
         const [doc, inst] = await Promise.all([
           api("/api/doctor"),
           api("/api/instances"),
         ]);
+        setLive(true);
         const rows = inst.instances || [];
         applyHeader(doc, inst, rows);
 
         const sig = listSignature(rows);
-        const needFull = force || sig !== lastSignature || !$("list").querySelector(".card[data-id]");
+        const needFull = force || !firstLoadDone || sig !== lastSignature || !$("list").querySelector(".card[data-id]");
         if (needFull) {
           renderList(rows);
         } else {
           patchStatuses(rows);
         }
+        firstLoadDone = true;
       } catch (e) {
+        setLive(false);
         if (!silent) {
           toast(String(e.message || e), true);
           $("list").innerHTML = `<div class="card empty"><h2>Cannot load dashboard</h2><p>Is the GAIA window still open? ${escapeHtml(String(e.message || e))}</p></div>`;
@@ -446,6 +713,26 @@
     }
 
     async function act(id, action) {
+      if (action === "update") {
+        const { ok } = await confirmDialog({
+          title: `Update “${id}”?`,
+          body: "This backs up the assistant first, then upgrades its engine. It may take a few minutes.",
+          confirmText: "Update now",
+        });
+        if (!ok) return;
+      }
+      let deleteData = false;
+      if (action === "remove") {
+        const res = await confirmDialog({
+          title: `Remove “${id}”?`,
+          body: "This stops the assistant and removes it from your list.",
+          confirmText: "Remove assistant",
+          danger: true,
+          checkboxLabel: "Also delete its private data folder from disk (cannot be undone)",
+        });
+        if (!res.ok) return;
+        deleteData = res.checked;
+      }
       document.body.classList.add("busy");
       try {
         if (action === "open") {
@@ -458,14 +745,11 @@
           await api("/api/instance/stop", { method: "POST", body: JSON.stringify({ id }) });
           toast("Stopped " + id);
         } else if (action === "update") {
-          if (!confirm("Update “" + id + "”? This backs up first, then upgrades the engine. May take a few minutes.")) return;
           toast("Updating " + id + "… please wait");
           const data = await api("/api/update", { method: "POST", body: JSON.stringify({ id }) });
           const path = data.result && data.result.backupPath;
           toast("Updated " + id + (path ? " · backup saved" : ""));
         } else if (action === "remove") {
-          if (!confirm("Remove assistant “" + id + "”?\n\nThis stops it and removes it from your list.")) return;
-          const deleteData = confirm("Also delete its private data folder?\n\nOK = delete data forever\nCancel = keep data on disk");
           await api("/api/instance/destroy", {
             method: "POST",
             body: JSON.stringify({ id, deleteData }),
@@ -502,6 +786,7 @@
       }
     };
 
+    renderSkeleton();
     refresh({ force: true });
     setInterval(() => refresh({ silent: true }), 15000);
   </script>

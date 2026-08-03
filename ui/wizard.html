@@ -109,17 +109,18 @@
     }
 
     .brand-mark {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 10px;
-      background: var(--accent);
+      background: linear-gradient(145deg, var(--accent), var(--accent-hover));
       color: var(--btn-on-accent);
       display: grid;
       place-items: center;
       font-family: var(--sans);
-      font-weight: 800;
+      font-weight: 900;
       font-size: 0.95rem;
       flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(246, 141, 49, 0.3);
     }
 
     .brand-text {
@@ -201,24 +202,87 @@
       transition: width 280ms ease;
     }
 
-    .step-dots {
+    /* Labeled stepper (desktop) */
+    .stepper {
+      list-style: none;
+      margin: 0;
+      padding: 0.15rem 0 0;
       display: flex;
-      gap: 0.35rem;
-      flex-wrap: wrap;
     }
 
-    .step-dot {
-      height: 6px;
-      width: 6px;
+    .stepper-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      position: relative;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .stepper-item::before {
+      content: "";
+      position: absolute;
+      top: 11px;
+      left: calc(-50% + 16px);
+      right: calc(50% + 16px);
+      height: 2px;
       border-radius: 999px;
-      background: var(--line-strong);
-      transition: width 200ms ease, background 200ms ease;
+      background: var(--line);
+      transition: background 200ms ease;
     }
 
-    .step-dot.done { background: var(--accent); }
-    .step-dot.current {
-      width: 18px;
+    .stepper-item:first-child::before { display: none; }
+    .stepper-item.done::before,
+    .stepper-item.current::before { background: var(--accent); }
+
+    .stepper-bullet {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--line-strong);
+      color: var(--ink-faint);
+      transition: background 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .stepper-item.current .stepper-bullet {
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .stepper-item.done .stepper-bullet {
       background: var(--accent);
+      border-color: var(--accent);
+      color: var(--btn-on-accent);
+    }
+
+    .stepper-label {
+      font-size: 0.68rem;
+      font-weight: 650;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      padding: 0 0.2rem;
+    }
+
+    .stepper-item.current .stepper-label { color: var(--ink); font-weight: 750; }
+    .stepper-item.done .stepper-label { color: var(--ink-muted); }
+
+    @media (min-width: 641px) {
+      .progress-top, .progress-track { display: none; }
+    }
+    @media (max-width: 640px) {
+      .stepper { display: none; }
     }
 
     /* Card */
@@ -250,7 +314,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .step.active, .progress-fill, .step-dot { animation: none; transition: none; }
+      .step.active, .progress-fill, .stepper-bullet, .stepper-item::before { animation: none; transition: none; }
     }
 
     h1 {
@@ -565,13 +629,14 @@
     .checklist .mark {
       width: 22px;
       height: 22px;
-      border-radius: 6px;
+      border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent-ink);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
       display: grid;
       place-items: center;
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 800;
     }
 
     .divider {
@@ -603,12 +668,16 @@
       padding: 0 0.95rem;
       font-weight: 650;
       font-size: 0.9rem;
+      transition: background 130ms ease, border-color 130ms ease, color 130ms ease, transform 130ms ease;
     }
+
+    .btn:active { transform: translateY(1px); }
 
     .btn-primary {
       background: var(--accent);
       color: var(--btn-on-accent);
       border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(246, 141, 49, 0.28);
     }
 
     .btn-primary:hover {
@@ -689,6 +758,31 @@
       text-align: left;
     }
 
+    .success-check {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, var(--accent), var(--accent-hover));
+      color: var(--btn-on-accent);
+      font-size: 1.5rem;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(246, 141, 49, 0.32);
+      margin-bottom: 0.75rem;
+      animation: pop-in 320ms ease;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.6); }
+      60% { transform: scale(1.08); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .success-check { animation: none; }
+    }
+
     .success-badge {
       display: inline-flex;
       align-items: center;
@@ -747,67 +841,6 @@
     }
 
     footer.app-footer a { color: var(--ink-muted); }
-
-    /* Prototype ribbon */
-    .proto {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
-      z-index: 20;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: var(--ink);
-      color: var(--bg);
-      padding: 0.4rem 0.55rem;
-      border-radius: 6px;
-      opacity: 0.85;
-      pointer-events: none;
-    }
-
-    .tweaks {
-      position: fixed;
-      left: 12px;
-      bottom: 12px;
-      z-index: 20;
-      background: var(--bg-elevated);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-sm);
-      padding: 0.55rem 0.65rem;
-      box-shadow: var(--shadow);
-      font-size: 0.75rem;
-      color: var(--ink-muted);
-      display: grid;
-      gap: 0.35rem;
-      max-width: 180px;
-    }
-
-    .tweaks label {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-weight: 500;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-
-    .tweaks summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--ink);
-      list-style: none;
-    }
-
-    .tweaks summary::-webkit-details-marker { display: none; }
-
-    body.dense .card { padding: 1.15rem 1.1rem; }
-    body.dense .lede { margin-bottom: 1rem; }
-    body.dense .actions { margin-top: 1.1rem; }
-
-    body.compact-type {
-      font-size: 15px;
-    }
 
     /* Folder access block — keep scannable */
     .folder-block {
@@ -1005,6 +1038,7 @@
 
     <main>
       <div class="progress" aria-hidden="false">
+        <ol class="stepper" id="stepper" aria-label="Setup steps"></ol>
         <div class="progress-top">
           <div class="progress-label" id="progressLabel">Welcome</div>
           <div class="progress-count" id="progressCount">1 / 6</div>
@@ -1012,7 +1046,6 @@
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
-        <div class="step-dots" id="stepDots" aria-hidden="true"></div>
       </div>
 
       <div class="error-banner" id="errorBanner" role="alert"></div>
@@ -1349,6 +1382,7 @@
 
         <section class="step" data-step="6" aria-labelledby="t7done">
           <div class="success-hero">
+            <div class="success-check" aria-hidden="true">✓</div>
             <div class="success-badge">Setup complete</div>
             <h1 id="t7done">You’re live</h1>
             <p class="lede" id="doneLede">
@@ -1381,15 +1415,6 @@
       · Runtime <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener">Hermes Agent</a>
     </footer>
   </div>
-
-  <div class="proto">Personal</div>
-
-  <details class="tweaks">
-    <summary>Tweaks</summary>
-    <label><input type="checkbox" id="tweakDense" /> Dense layout</label>
-    <label><input type="checkbox" id="tweakCompact" /> Compact type</label>
-    <label><input type="checkbox" id="tweakFill" /> Prefill demo data</label>
-  </details>
 
   <script>
     (function () {
@@ -1601,14 +1626,22 @@
       bindToggle("toggleToken", "botToken");
       bindToggle("togglePass", "dashPass");
 
-      function buildDots() {
-        const host = $("stepDots");
+      function buildStepper() {
+        const host = $("stepper");
         host.innerHTML = "";
         for (let i = 0; i < TOTAL_SETUP_STEPS; i++) {
-          const d = document.createElement("span");
-          d.className = "step-dot";
-          d.dataset.i = String(i);
-          host.appendChild(d);
+          const li = document.createElement("li");
+          li.className = "stepper-item";
+          li.dataset.i = String(i);
+          const bullet = document.createElement("span");
+          bullet.className = "stepper-bullet";
+          bullet.textContent = String(i + 1);
+          const label = document.createElement("span");
+          label.className = "stepper-label";
+          label.textContent = labels[i] || "";
+          li.appendChild(bullet);
+          li.appendChild(label);
+          host.appendChild(li);
         }
       }
 
@@ -1623,10 +1656,13 @@
         $("headerStepLabel").textContent =
           step >= TOTAL_SETUP_STEPS ? "Complete" : `Step ${displayStep} of ${TOTAL_SETUP_STEPS}`;
 
-        document.querySelectorAll(".step-dot").forEach((d) => {
-          const i = Number(d.dataset.i);
-          d.classList.toggle("current", i === step && step < TOTAL_SETUP_STEPS);
-          d.classList.toggle("done", i < step || step >= TOTAL_SETUP_STEPS);
+        document.querySelectorAll(".stepper-item").forEach((li) => {
+          const i = Number(li.dataset.i);
+          const done = i < step || step >= TOTAL_SETUP_STEPS;
+          li.classList.toggle("current", i === step && step < TOTAL_SETUP_STEPS);
+          li.classList.toggle("done", done);
+          const bullet = li.querySelector(".stepper-bullet");
+          if (bullet) bullet.textContent = done ? "✓" : String(i + 1);
         });
       }
 
@@ -1751,12 +1787,6 @@
             renderFolders();
           });
         });
-      }
-
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, (c) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        })[c]);
       }
 
       function slugify(s) {
@@ -2022,33 +2052,7 @@
         URL.revokeObjectURL(a.href);
       });
 
-      // Tweaks
-      $("tweakDense").addEventListener("change", (e) => {
-        document.body.classList.toggle("dense", e.target.checked);
-      });
-      $("tweakCompact").addEventListener("change", (e) => {
-        document.body.classList.toggle("compact-type", e.target.checked);
-      });
-      $("tweakFill").addEventListener("change", (e) => {
-        if (!e.target.checked) return;
-        $("assistantName").value = "Nora";
-        $("ownerName").value = "Alex Tan";
-        $("ownerEmail").value = "alex@example.com";
-        document.getElementById("apiKey").value = ["sk-or-v1-demo-not-real-key", "123456"].join("-");
-        $("botToken").value = "123456789:AADemoTelegramTokenXYZ";
-        $("allowlist").value = "99112233";
-        $("dashPass").value = "change-me-now-1";
-        $("dashPass2").value = "change-me-now-1";
-        $("acceptTerms").checked = true;
-        setChoice("useCase", "personal");
-        setChoice("provider", "openrouter");
-        setChoice("channel", "telegram");
-        folderState.length = 0;
-        folderState.push({ hostPath: "~/Documents", readOnly: true, label: "Documents" });
-        renderFolders();
-      });
-
-      buildDots();
+      buildStepper();
       renderFolders();
       showStep(0);
     })();
