@@ -1,7 +1,8 @@
 name: Release
 
-# Builds multi-platform GAIA Personal Setup bundles and publishes a GitHub Release.
-# Distribute from GitHub Releases and/or link the same assets on donvitocodes.com.
+# Publishes a GitHub Release with source only (GitHub attaches Source code zip/tar.gz).
+# Compiled Mac / Windows / Linux bundles are NOT uploaded — build those privately
+# with scripts/build.sh for commercial distribution (e.g. donvitocodes.com).
 #
 # Create a release:
 #   git tag v0.2.1
@@ -33,10 +34,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-release:
-    name: Build & publish release
+  publish-source-release:
+    name: Publish source release
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -64,86 +65,60 @@ jobs:
           echo "version=$VERSION_NUM" >> "$GITHUB_OUTPUT"
           echo "Resolved tag=$TAG version=$VERSION_NUM"
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Build release bundles
+      - name: Remove any previously uploaded binary assets
         env:
-          VERSION: ${{ steps.ver.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        shell: bash
         run: |
           set -euo pipefail
-          chmod +x scripts/build.sh
-          ./scripts/build.sh
-          ls -lah dist
+          # Source-only policy: strip zip/tar.gz/checksums left from older binary releases.
+          RELEASE_JSON="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" 2>/dev/null || true)"
+          if [[ -z "$RELEASE_JSON" ]]; then
+            echo "No existing release for ${TAG}; nothing to clean."
+            exit 0
+          fi
+          echo "$RELEASE_JSON" | jq -r '.assets[]? | "\(.id)\t\(.name)"' | while IFS=$'\t' read -r id name; do
+            [[ -z "${id:-}" ]] && continue
+            echo "Deleting asset: ${name} (${id})"
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${id}"
+          done
 
-      - name: Smoke test (linux binary)
-        run: |
-          set -euo pipefail
-          ./dist/gaia-setup-personal-linux-amd64 version
-          ./dist/gaia-setup-personal-linux-amd64 doctor || true
-
-      - name: Upload build artifacts (Actions)
-        uses: actions/upload-artifact@v4
-        with:
-          name: gaia-personal-setup-${{ steps.ver.outputs.version }}
-          path: |
-            dist/*.zip
-            dist/*.tar.gz
-            dist/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Create / update GitHub Release
+      - name: Create / update GitHub Release (source only)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: GAIA Personal Setup ${{ steps.ver.outputs.tag }}
           prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
           generate_release_notes: true
-          fail_on_unmatched_files: true
           body: |
             ## GAIA Personal AI Assistant Setup ${{ steps.ver.outputs.tag }}
 
             **Brand:** [donvitocodes.com](https://donvitocodes.com)
 
-            Private AI Assistant installer for your computer (Docker + Hermes Agent).
+            This GitHub Release publishes **source code only**.
 
-            ### Download (pick your system)
+            ### Source
 
-            | Platform | File |
-            |----------|------|
-            | macOS Apple Silicon (M1/M2/M3/M4) | `gaia-personal-setup-darwin-arm64-v${{ steps.ver.outputs.version }}.zip` |
-            | macOS Intel | `gaia-personal-setup-darwin-amd64-v${{ steps.ver.outputs.version }}.zip` |
-            | Windows 64-bit | `gaia-personal-setup-windows-amd64-v${{ steps.ver.outputs.version }}.zip` |
-            | Linux amd64 | `gaia-personal-setup-linux-amd64-v${{ steps.ver.outputs.version }}.tar.gz` |
-            | Linux arm64 | `gaia-personal-setup-linux-arm64-v${{ steps.ver.outputs.version }}.tar.gz` |
+            Use the **Source code** (zip / tar.gz) assets GitHub attaches to this release, or clone the tagged commit:
 
-            Checksums: `SHA256SUMS.txt`
+            ```bash
+            git clone https://github.com/${{ github.repository }}.git
+            cd gaia-personal-setup
+            git checkout ${{ steps.ver.outputs.tag }}
+            go build -o bin/gaia-setup-personal ./cmd/gaia-setup-personal
+            ```
 
-            ### Install (non-technical)
+            ### Compiled installers (Mac / Windows)
 
-            1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-            2. Unzip the download
-            3. **Mac:** double-click `Start GAIA Personal Setup.command`  
-               **Windows:** double-click `Start GAIA Personal Setup.bat`  
-               **Linux:** run `./start-gaia-personal-setup.sh`
-            4. Keep the small window open — browser opens the setup page
-            5. Open `docs/user-guide.html` if you need help
+            Pre-built Mac and Windows setup packs are **not** attached here.
+            Get the compiled product from [donvitocodes.com](https://donvitocodes.com).
 
-            ### Website distribution
-
-            You can deep-link these same GitHub Release assets from donvitocodes.com, or mirror the zip files + `SHA256SUMS.txt` on your CDN.
+            (Maintainers: build commercial bundles locally with `VERSION=${{ steps.ver.outputs.version }} ./scripts/build.sh` — do not upload `dist/*` to GitHub Releases.)
 
             ### Notes
 
             - Powered by open-source Hermes Agent (Nous Research). Not an official Nous product.
             - Does not bundle Docker or Hermes source — pulls the Hermes Docker image on first launch.
-          files: |
-            dist/*.zip
-            dist/*.tar.gz
-            dist/SHA256SUMS.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

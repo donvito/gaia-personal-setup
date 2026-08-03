@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build binaries + user bundles + zip/tar archives for GitHub & website distribution.
+# Build binaries + user bundles + zip/tar archives for private / commercial distribution.
+# Do not upload dist/* to GitHub Releases (those are source-only).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -116,7 +117,7 @@ copy_common "$d"
 cp dist/gaia-setup-personal-windows-amd64.exe "$d/gaia-setup-personal.exe"
 cp "packaging/windows/Start GAIA Personal Setup.bat" "$d/"
 
-# Archives for GitHub Releases + website downloads
+# Archives for website / store downloads (not for GitHub Releases)
 rm -f dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt 2>/dev/null || true
 (
   cd dist
