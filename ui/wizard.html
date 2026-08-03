@@ -1543,20 +1543,29 @@
       
       
       function collect() {
+        const g = (id) => {
+          const el = document.getElementById(id);
+          if (!el) return "";
+          return String(el.value || "").trim();
+        };
+        const gRaw = (id) => {
+          const el = document.getElementById(id);
+          return el ? String(el.value || "") : "";
+        };
         return {
-          assistantName: val("assistantName"),
-          ownerName: val("ownerName"),
-          ownerEmail: val("ownerEmail"),
+          assistantName: g("assistantName"),
+          ownerName: g("ownerName"),
+          ownerEmail: g("ownerEmail"),
           useCase: state.useCase,
           provider: state.provider,
-          baseUrl: val("baseUrl"),
-          apiKey: fieldVal("apiKey"),
-          modelId: field("modelId") ? field("modelId").value : "",
+          baseUrl: g("baseUrl"),
+          apiKey: g("apiKey"),
+          modelId: gRaw("modelId"),
           channel: state.channel,
-          botToken: val("botToken"),
-          allowlist: val("allowlist"),
-          dashboardUsername: val("dashUser"),
-          dashboardPassword: field("dashPass") ? field("dashPass").value : "",
+          botToken: g("botToken"),
+          allowlist: g("allowlist"),
+          dashboardUsername: g("dashUser"),
+          dashboardPassword: gRaw("dashPass"),
           folders: folderState.map((f) => ({
             hostPath: f.hostPath,
             readOnly: !!f.readOnly,
@@ -1709,7 +1718,7 @@
         $("assistantName").value = "Nora";
         $("ownerName").value = "Alex Tan";
         $("ownerEmail").value = "alex@example.com";
-        field("apiKey").value = ["sk-or-v1-demo-not-real-key", "123456"].join("-");
+        document.getElementById("apiKey").value = ["sk-or-v1-demo-not-real-key", "123456"].join("-");
         $("botToken").value = "123456789:AADemoTelegramTokenXYZ";
         $("allowlist").value = "99112233";
         $("dashPass").value = "change-me-now-1";
