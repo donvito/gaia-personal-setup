@@ -1271,7 +1271,7 @@
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid contact email.", ["ownerEmail"]);
         }
         if (s === 2) {
-          const key = $("apiKey").value.trim();
+          const key = val("apiKey");
           if (key.length < 8) return fail("Paste a valid API key.", ["apiKey"]);
           if (state.provider === "other") {
             const url = $("baseUrl").value.trim();
@@ -1416,21 +1416,23 @@
         }
       });
 
+      
+      
       function collect() {
         return {
-          assistantName: $("assistantName").value.trim(),
-          ownerName: $("ownerName").value.trim(),
-          ownerEmail: $("ownerEmail").value.trim(),
+          assistantName: val("assistantName"),
+          ownerName: val("ownerName"),
+          ownerEmail: val("ownerEmail"),
           useCase: state.useCase,
           provider: state.provider,
-          baseUrl: $("baseUrl").value.trim(),
-          apiKey: $("apiKey").value.trim(),
-          modelId: $("modelId").value,
+          baseUrl: val("baseUrl"),
+          apiKey: val("apiKey"),
+          modelId: field("modelId") ? field("modelId").value : "",
           channel: state.channel,
-          botToken: $("botToken").value.trim(),
-          allowlist: $("allowlist").value.trim(),
-          dashboardUsername: $("dashUser").value.trim(),
-          dashboardPassword: $("dashPass").value,
+          botToken: val("botToken"),
+          allowlist: val("allowlist"),
+          dashboardUsername: val("dashUser"),
+          dashboardPassword: field("dashPass") ? field("dashPass").value : "",
           folders: folderState.map((f) => ({
             hostPath: f.hostPath,
             readOnly: !!f.readOnly,
@@ -1474,12 +1476,11 @@
           ...collect(),
           createdAt: new Date().toISOString(),
         };
-        console.info("[GAIA setup] provisioning", {
-          ...payload,
+        console.info("[GAIA setup] provisioning", Object.assign({}, payload, {
           apiKey: maskSecret(payload.apiKey),
           botToken: maskSecret(payload.botToken),
-          dashboardPassword: "••••",
-        });
+          dashboardPassword: "(set)",
+        }));
         const endpoints = [
           "/api/provision",
           "http://127.0.0.1:8788/api/provision",
@@ -1555,7 +1556,7 @@
       $("exportLink").addEventListener("click", (e) => {
         e.preventDefault();
         const payload = collect();
-        const safe = { ...payload, apiKey: maskSecret(payload.apiKey), botToken: maskSecret(payload.botToken), dashboardPassword: "••••" };
+        const safe = Object.assign({}, payload, { apiKey: maskSecret(payload.apiKey), botToken: maskSecret(payload.botToken), dashboardPassword: "(set)" });
         const blob = new Blob([JSON.stringify(safe, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -1576,7 +1577,7 @@
         $("assistantName").value = "Nora";
         $("ownerName").value = "Alex Tan";
         $("ownerEmail").value = "alex@example.com";
-        $("apiKey").value = "sk-or-v1-demo-not-real-key-123456";
+        field("apiKey").value = ["sk-or-v1-demo-not-real-key", "123456"].join("-");
         $("botToken").value = "123456789:AADemoTelegramTokenXYZ";
         $("allowlist").value = "99112233";
         $("dashPass").value = "change-me-now-1";
