@@ -20,3 +20,8 @@ wizard-out.json
 instances.local.json
 
 vendor/
+
+# Xcode
+**/DerivedData/
+*.xcuserstate
+xcuserdata/

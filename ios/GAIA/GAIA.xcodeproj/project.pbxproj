@@ -1,0 +1,340 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		021885D31751FF4D4F03BAB4 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8CCC54C5D3C7FC032E0652 /* RootView.swift */; };
+		109516BB9C55FC58A7D2FED1 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88DF791F2CE436721650818D /* ProfileView.swift */; };
+		378DEFE1766508B6B6D7925E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C24AF2B4729B6938F54486 /* Theme.swift */; };
+		6966AC218A467D4D461D4A8C /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33313FA3846B73EF098DC6EB /* AssistantView.swift */; };
+		7D9965A74B2C6FA8C869208B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77DCBEAC3203218BFDAF388 /* Models.swift */; };
+		8F0A55A2A2089C466A9D8EA8 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4863BE25F7BD1205E40DCE72 /* AppState.swift */; };
+		9A641523D4E5A2DEBC9A7FF0 /* WorkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCDD0EA0DA99D920AF9A8538 /* WorkView.swift */; };
+		B67A9A3B815D329D21E1EA70 /* GAIAApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16053372F4701B3E432E9B5B /* GAIAApp.swift */; };
+		BCA9F1386B4260BA915A2FAD /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4940B77B8B855C18D2FEB368 /* LibraryView.swift */; };
+		E7A69E46AC3DA17AF9A0EB01 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4132A81DDD59BB4F414F3D0 /* HomeView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		16053372F4701B3E432E9B5B /* GAIAApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GAIAApp.swift; sourceTree = "<group>"; };
+		1B3A71607BA6CC50E17A10CC /* GAIA.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GAIA.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A8CCC54C5D3C7FC032E0652 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		33313FA3846B73EF098DC6EB /* AssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantView.swift; sourceTree = "<group>"; };
+		36C24AF2B4729B6938F54486 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		4863BE25F7BD1205E40DCE72 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		4940B77B8B855C18D2FEB368 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		88DF791F2CE436721650818D /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		A4132A81DDD59BB4F414F3D0 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		BCDD0EA0DA99D920AF9A8538 /* WorkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkView.swift; sourceTree = "<group>"; };
+		D77DCBEAC3203218BFDAF388 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		5440B109FEA3C163B91D3DFE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1B3A71607BA6CC50E17A10CC /* GAIA.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5561650DEDE07C82FC3A6074 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				4863BE25F7BD1205E40DCE72 /* AppState.swift */,
+				33313FA3846B73EF098DC6EB /* AssistantView.swift */,
+				16053372F4701B3E432E9B5B /* GAIAApp.swift */,
+				A4132A81DDD59BB4F414F3D0 /* HomeView.swift */,
+				4940B77B8B855C18D2FEB368 /* LibraryView.swift */,
+				D77DCBEAC3203218BFDAF388 /* Models.swift */,
+				88DF791F2CE436721650818D /* ProfileView.swift */,
+				2A8CCC54C5D3C7FC032E0652 /* RootView.swift */,
+				36C24AF2B4729B6938F54486 /* Theme.swift */,
+				BCDD0EA0DA99D920AF9A8538 /* WorkView.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		80DEDF080C90F649CAE86B1C = {
+			isa = PBXGroup;
+			children = (
+				5561650DEDE07C82FC3A6074 /* Sources */,
+				5440B109FEA3C163B91D3DFE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E49451931624D01FCBAE9B66 /* GAIA */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DC51DF25525592D39BC608A8 /* Build configuration list for PBXNativeTarget "GAIA" */;
+			buildPhases = (
+				096E35CBF415E1046B39F4B0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GAIA;
+			packageProductDependencies = (
+			);
+			productName = GAIA;
+			productReference = 1B3A71607BA6CC50E17A10CC /* GAIA.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5E56101E96DCEC232E4F194A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					E49451931624D01FCBAE9B66 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = FBBCC0449BDDBCEBFBB076EE /* Build configuration list for PBXProject "GAIA" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 80DEDF080C90F649CAE86B1C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5440B109FEA3C163B91D3DFE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E49451931624D01FCBAE9B66 /* GAIA */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		096E35CBF415E1046B39F4B0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F0A55A2A2089C466A9D8EA8 /* AppState.swift in Sources */,
+				6966AC218A467D4D461D4A8C /* AssistantView.swift in Sources */,
+				B67A9A3B815D329D21E1EA70 /* GAIAApp.swift in Sources */,
+				E7A69E46AC3DA17AF9A0EB01 /* HomeView.swift in Sources */,
+				BCA9F1386B4260BA915A2FAD /* LibraryView.swift in Sources */,
+				7D9965A74B2C6FA8C869208B /* Models.swift in Sources */,
+				109516BB9C55FC58A7D2FED1 /* ProfileView.swift in Sources */,
+				021885D31751FF4D4F03BAB4 /* RootView.swift in Sources */,
+				378DEFE1766508B6B6D7925E /* Theme.swift in Sources */,
+				9A641523D4E5A2DEBC9A7FF0 /* WorkView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		45EF297CBA996B266B2B73E0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = GAIA;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.donvitocodes.gaia;
+				PRODUCT_NAME = GAIA;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4BFF929EF88C5BB79BA288B3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		72D4FD650094089E485161E2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = GAIA;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.donvitocodes.gaia;
+				PRODUCT_NAME = GAIA;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E2CD45AE67BBC14C151BF199 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		DC51DF25525592D39BC608A8 /* Build configuration list for PBXNativeTarget "GAIA" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				72D4FD650094089E485161E2 /* Debug */,
+				45EF297CBA996B266B2B73E0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FBBCC0449BDDBCEBFBB076EE /* Build configuration list for PBXProject "GAIA" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2CD45AE67BBC14C151BF199 /* Debug */,
+				4BFF929EF88C5BB79BA288B3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5E56101E96DCEC232E4F194A /* Project object */;
+}

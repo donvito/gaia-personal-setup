@@ -202,6 +202,16 @@ Link those assets from [donvitocodes.com](https://donvitocodes.com).
 | **`gaia-setup-personal`** | **What you ship to end users** |
 | `hermes-agent` (Nous) | Engine image only — `docker pull` |
 
+## iOS concept app
+
+The repository includes a native SwiftUI concept app under `ios/GAIA`. It explores an outcome-first mobile experience for asking GAIA to research, create files and media, organize schedules, assist with email, and manage personal or work tasks with explicit approval gates.
+
+```bash
+cd ios/GAIA
+xcodegen generate
+open GAIA.xcodeproj
+```
+
 ## License
 
 MIT for this installer. Hermes Agent remains separately licensed by Nous Research.
